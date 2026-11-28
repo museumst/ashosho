@@ -1,4 +1,4 @@
-import { collection, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { db, onAuthChange } from "../../assets/firebase-auth-default.js?v=20261117-photography";
 
 const ADMIN_EMAIL = "museumst@gmail.com";
@@ -83,9 +83,12 @@ function renderPhotos() {
     card.setAttribute("aria-label", `${photoCaption(photo)} 사진 크게 보기`);
 
     const image = document.createElement("img");
-    image.src = photo.thumbnailUrl || photo.imageUrl;
+    image.addEventListener("load", () => {
+      card.classList.toggle("is-portrait", image.naturalHeight > image.naturalWidth);
+    }, { once: true });
     image.alt = photoCaption(photo);
     image.loading = "lazy";
+    image.src = photo.thumbnailUrl || photo.imageUrl;
 
     card.append(image);
     card.addEventListener("click", () => openSlider(index));
@@ -95,8 +98,11 @@ function renderPhotos() {
 
 async function loadPhotos() {
   try {
-    const snapshot = await getDocs(query(collection(db, "photos"), orderBy("takenAt", "desc")));
-    photos = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+    // Sorting here keeps older photos that have no upload timestamp in the gallery.
+    const snapshot = await getDocs(collection(db, "photos"));
+    photos = snapshot.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) =>
+      (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0)
+      || (b.takenAt || "").localeCompare(a.takenAt || ""));
     renderPhotos();
   } catch (error) {
     console.error(error);

@@ -106,7 +106,7 @@ button, input { font: inherit; }
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
+  align-items: center;
   gap: clamp(24px, 3.2vw, 80px);
 }
 
@@ -124,6 +124,15 @@ button, input { font: inherit; }
   display: block;
   width: 100%;
   height: auto;
+}
+
+.photo-card.is-portrait {
+  aspect-ratio: 4 / 5;
+}
+
+.photo-card.is-portrait img {
+  height: 100%;
+  object-fit: cover;
 }
 
 .photo-card:focus-visible { outline: 3px solid var(--photo-accent); outline-offset: 3px; }
