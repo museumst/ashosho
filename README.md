@@ -15,8 +15,8 @@ GitHub Pages로 배포되는 정적 미니 앱 모음입니다. 새 앱을 만�
 
 ## 주요 파일
 
-- `index.html`: 메인 포털 페이지입니다. 메뉴, 상세 영역, 로그인 UI, 언어 선택을 포함합니다.
-- `assets/app-catalog.js`: 메인 포털에 표시되는 앱 목록, 다국어 텍스트, 앱 실행 URL을 관리합니다.
+- `index.html`: 메인 포털 페이지입니다. 메뉴, 상세 영역, 로그인 UI를 포함합니다.
+- `assets/app-catalog.js`: 앱 목록, 이름, 실행 URL을 관리합니다.
 - `assets/styles.css`: 메인 포털과 여러 앱에서 공유하는 스타일입니다.
 - `assets/firebase-auth-default.js`: Firebase Auth/Firestore 공용 모듈입니다.
 - `apps/`: 각 앱의 정적 HTML/CSS/JS가 들어갑니다.
@@ -42,21 +42,13 @@ GitHub Pages로 배포되는 정적 미니 앱 모음입니다. 새 앱을 만�
 3. `assets/app-catalog.js`의 `apps` 배열에 새 앱 항목을 추가합니다.
 4. 앱 항목에는 `title`, `description`, `i18n`, `category`, `thumbnail`, `app_url`, `status`, `tags`를 기존 패턴에 맞춰 넣습니다.
 5. 앱 URL은 보통 `apps/{app-slug}/index.html`입니다. 캐시 갱신이 필요하면 `?v=...` query를 붙입니다.
-6. 메인 포털에서 앱 이름을 클릭했을 때 오른쪽 상세 영역과 `go` 링크가 정상 동작하는지 확인합니다.
+6. 메인 포털에서 앱 이름을 클릭했을 때 상세 영역에 앱이 바로 열리는지 확인합니다.
 7. 모바일과 데스크톱에서 앱 화면을 확인합니다.
 8. 필요한 파일만 stage, commit, push 합니다.
 
 ## 다국어 처리
 
-메인 포털은 `assets/app-catalog.js` 안의 `i18n` 객체를 사용합니다. 새 앱을 추가할 때는 기존 언어 구성을 유지하세요.
-
-- `ko`: 한국어
-- `en`: 영어
-- `ja`: 일본어
-- `zh`: 중국어 간체
-- `es`: 스페인어
-
-`go` 버튼 텍스트는 언어와 관계없이 `go`로 유지합니다.
+메인 메뉴는 한국어로 표시하며, 앱 이름은 `i18n.ko.title`을 우선 사용합니다. 각 앱 안의 언어 설정은 별도로 유지합니다.
 
 ## Firebase 사용 앱
 

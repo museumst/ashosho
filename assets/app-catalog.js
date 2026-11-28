@@ -302,44 +302,6 @@ const apps = [
   },
 ];
 
-const uiText = {
-  ko: {
-    htmlLang: "ko",
-    language: "언어",
-    menuLabel: "앱 목록",
-    sidebar: ["메뉴 펼치기", "메뉴 접기"],
-    photoSearch: "날짜, 장소, 태그 검색",
-  },
-  en: {
-    htmlLang: "en",
-    language: "Language",
-    menuLabel: "Apps",
-    sidebar: ["Expand menu", "Collapse menu"],
-    photoSearch: "Search date, place, tags",
-  },
-  ja: {
-    htmlLang: "ja",
-    language: "言語",
-    menuLabel: "アプリ一覧",
-    sidebar: ["メニューを開く", "メニューを閉じる"],
-    photoSearch: "日付、場所、タグを検索",
-  },
-  zh: {
-    htmlLang: "zh-Hans",
-    language: "语言",
-    menuLabel: "应用列表",
-    sidebar: ["展开菜单", "收起菜单"],
-    photoSearch: "搜索日期、地点、标签",
-  },
-  es: {
-    htmlLang: "es",
-    language: "Idioma",
-    menuLabel: "Aplicaciones",
-    sidebar: ["Mostrar menú", "Ocultar menú"],
-    photoSearch: "Buscar fecha, lugar, etiquetas",
-  },
-};
-
 const appNameList = document.querySelector("#app-name-list");
 const adminAppList = document.querySelector("#admin-app-list");
 const appShell = document.querySelector(".app-shell");
@@ -350,12 +312,9 @@ const sidebarCloseIcon = document.querySelector("#sidebar-close-icon");
 const sidebarOpenIcon = document.querySelector("#sidebar-open-icon");
 const photographyFrame = document.querySelector("#photography-frame");
 const boardFrame = document.querySelector("#board-frame");
-const languageSelect = document.querySelector("#language-select");
-const languageLabel = document.querySelector("#language-label");
 const photographyMenu = document.querySelector("#photography-menu");
 const photographyAccordion = document.querySelector("#photography-accordion");
 const photographySearch = document.querySelector("#photography-search");
-const photographySearchLabel = document.querySelector("#photography-search-label");
 const appsMenu = document.querySelector("#apps-menu");
 const appsAccordion = document.querySelector("#apps-accordion");
 const boardMenu = document.querySelector("#board-menu");
@@ -367,16 +326,10 @@ let appsOpen = false;
 let isAdmin = false;
 let authChecked = false;
 let runningFrame;
-let currentLanguage = localStorage.getItem("ashosho-language") || "ko";
-if (!uiText[currentLanguage]) currentLanguage = "ko";
-
-function getText() {
-  return uiText[currentLanguage] || uiText.ko;
-}
 
 function renderSidebar() {
   const isOpen = !sidebarContent.inert;
-  const label = getText().sidebar[Number(isOpen)];
+  const label = isOpen ? "메뉴 접기" : "메뉴 펼치기";
   appShell.classList.toggle("is-sidebar-collapsed", !isOpen);
   sidebarToggle.setAttribute("aria-expanded", String(isOpen));
   sidebarToggle.setAttribute("aria-label", label);
@@ -412,20 +365,7 @@ function syncAppRoute() {
 }
 
 function getAppTitle(app) {
-  return app.i18n?.[currentLanguage]?.title || app.i18n?.ko?.title || app.title;
-}
-
-function applyLanguage() {
-  const text = getText();
-
-  document.documentElement.lang = text.htmlLang;
-  languageLabel.textContent = text.language;
-  languageSelect.setAttribute("aria-label", text.language);
-  appNameList.setAttribute("aria-label", text.menuLabel);
-  photographySearchLabel.textContent = text.photoSearch;
-  photographySearch.placeholder = text.photoSearch;
-  photographySearch.setAttribute("aria-label", text.photoSearch);
-  renderSidebar();
+  return app.i18n?.ko?.title || app.title;
 }
 
 function setAppsOpen(isOpen) {
@@ -574,19 +514,9 @@ window.addEventListener("grayrockclub-auth-change", (event) => {
   setAdminAccess(Boolean(event.detail?.isAdmin));
 });
 
-languageSelect.value = currentLanguage;
-languageSelect.addEventListener("change", () => {
-  currentLanguage = languageSelect.value;
-  localStorage.setItem("ashosho-language", currentLanguage);
-  applyLanguage();
-  renderMenu();
-  renderList();
-  renderDetail();
-});
-
 sidebarContent.inert = localStorage.getItem("ashosho-sidebar-collapsed") === "true";
 window.lucide?.createIcons();
-applyLanguage();
+renderSidebar();
 setAppsOpen(false);
 setPhotographyOpen(false);
 syncAppRoute();
