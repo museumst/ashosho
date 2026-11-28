@@ -141,7 +141,7 @@ const apps = [
         description: "일상 영어 문장 1,000개와 한국어 해석을 16개 문법 챕터로 공부합니다.",
       },
       en: {
-        title: "1,000 English Practice Sentences",
+        title: "Sentences 1000",
         description: "Study 1,000 everyday English sentences with Korean translations in 16 grammar chapters.",
       },
       ja: {
@@ -174,7 +174,7 @@ const apps = [
         description: "영어 문장 1001개를 카드로 보고, TTS로 들으며, 영문 가리기 모드로 복습하는 학습 앱입니다.",
       },
       en: {
-        title: "1001 English Sentences",
+        title: "1,001 English Sentences",
         description: "Study 1001 English sentences with cards, TTS playback, and an English hide mode.",
       },
       ja: {
@@ -208,7 +208,7 @@ const apps = [
         description: "Photography 갤러리에 사진과 촬영 정보를 등록하는 관리자 페이지입니다.",
       },
       en: {
-        title: "Photo Upload",
+        title: "Manage Photos",
         description: "An administrator page for adding photos and capture details to Photography.",
       },
       ja: {
@@ -365,7 +365,7 @@ function syncAppRoute() {
 }
 
 function getAppTitle(app) {
-  return app.i18n?.ko?.title || app.title;
+  return app.i18n?.en?.title || app.title;
 }
 
 function setAppsOpen(isOpen) {
