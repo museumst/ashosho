@@ -297,6 +297,9 @@
         padding: 20px;
       }
 
+      .note-dialog.is-notice { min-height: 0; resize: none; }
+      .note-dialog.is-notice .note-dialog-body { min-height: 0; grid-template-rows: auto; }
+
       .note-dialog-head {
         display: flex;
         align-items: flex-start;
@@ -431,19 +434,20 @@
       </nav>
     </main>
 
-    <dialog class="note-dialog" id="note-dialog" aria-labelledby="note-dialog-title">
+    <dialog class="note-dialog" id="note-dialog" aria-labelledby="note-dialog-title" aria-describedby="note-context">
       <div class="note-dialog-body">
         <header class="note-dialog-head">
           <div>
             <h2 class="note-dialog-title" id="note-dialog-title">문장 메모</h2>
             <p class="note-context" id="note-context"></p>
+            <p class="note-context" id="note-feedback" role="status" hidden></p>
           </div>
           <button class="icon-btn" type="button" id="note-close" aria-label="메모 닫기" title="닫기">
             <i data-lucide="x"></i>
           </button>
         </header>
-        <textarea class="note-input" id="note-input" placeholder="모르는 어휘, 문법, 기억할 내용을 적어보세요."></textarea>
-        <div class="note-dialog-actions">
+        <textarea class="note-input" id="note-input" aria-label="문장 메모" placeholder="모르는 어휘, 문법, 기억할 내용을 적어보세요."></textarea>
+        <div class="note-dialog-actions" id="note-actions">
           <button class="icon-btn" type="button" id="note-delete" aria-label="메모 삭제" title="메모 삭제">
             <i data-lucide="trash-2"></i>
           </button>
@@ -459,9 +463,13 @@
       const storagePrefix = isPractice ? "ashosho-english-practice" : "ashosho-english-1001";
       const STORAGE_HIDE_KEY = `${storagePrefix}-hide-english`;
       const STORAGE_NOTES_KEY = `${storagePrefix}-notes`;
+      const NOTE_LOGIN_REQUIRED = "로그인 후 사용할 수 있습니다";
+      const NOTE_LOAD_ERROR = "메모를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.";
       const hasTts = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
       let sentences = [];
       let chapters = [];
+      let practiceNoteSession = null;
+      let practiceNoteMessage = "로그인 상태를 확인하는 중입니다.";
       const chapterDefinitions = [
         { id: 1, title: "동사와 문장의 기본 구조", start: 1 },
         { id: 2, title: "주어의 이해", start: 72 },
@@ -488,7 +496,7 @@
         hideEnglish: localStorage.getItem(STORAGE_HIDE_KEY) === "true",
         hiddenSentenceNumbers: new Set(),
         revealedSentenceNumbers: new Set(),
-        notes: loadNotes(),
+        notes: isPractice ? {} : loadNotes(),
         noteNumber: null
       };
 
@@ -514,7 +522,9 @@
         pageStatus: document.querySelector("#page-status"),
         noteDialog: document.querySelector("#note-dialog"),
         noteContext: document.querySelector("#note-context"),
+        noteFeedback: document.querySelector("#note-feedback"),
         noteInput: document.querySelector("#note-input"),
+        noteActions: document.querySelector("#note-actions"),
         noteClose: document.querySelector("#note-close"),
         noteDelete: document.querySelector("#note-delete"),
         noteSave: document.querySelector("#note-save")
@@ -671,12 +681,23 @@
       function openNote(number) {
         const sentence = sentences.find((item) => item.no === number);
         if (!sentence) return;
-        state.noteNumber = number;
-        els.noteContext.textContent = `${number}번 · ${sentence.en}`;
-        els.noteInput.value = state.notes[number] || "";
+        const session = practiceNoteSession;
+        const message = isPractice
+          ? practiceNoteMessage || (!session?.isCurrent() ? NOTE_LOGIN_REQUIRED
+            : session.saving ? "메모를 동기화하는 중입니다." : "")
+          : "";
+        state.noteNumber = message ? null : number;
+        els.noteContext.textContent = message || `${number}번 · ${sentence.en}`;
+        els.noteDialog.classList.toggle("is-notice", Boolean(message));
+        els.noteInput.hidden = els.noteActions.hidden = Boolean(message);
+        els.noteInput.value = message ? "" : state.notes[number] || "";
+        els.noteInput.readOnly = els.noteSave.disabled = false;
         els.noteDelete.disabled = !hasNote(number);
+        setNoteFeedback("");
         els.noteDialog.showModal();
-        requestAnimationFrame(() => els.noteInput.focus());
+        if (!message) requestAnimationFrame(() => {
+          if (els.noteDialog.open && state.noteNumber === number) els.noteInput.focus();
+        });
       }
 
       function closeNote() {
@@ -684,28 +705,43 @@
         state.noteNumber = null;
       }
 
-      function saveNote() {
-        const number = state.noteNumber;
-        if (!number) return;
-        const note = els.noteInput.value.trim();
-        if (note) {
-          state.notes[number] = note;
-        } else {
-          delete state.notes[number];
-        }
-        persistNotes();
-        render();
-        els.status.textContent = `${number}번 메모를 저장했습니다.`;
-        closeNote();
+      function setNoteFeedback(message) {
+        els.noteFeedback.hidden = !message;
+        els.noteFeedback.textContent = message;
       }
 
-      function deleteNote() {
+      async function submitNote(note, action = "저장") {
         const number = state.noteNumber;
         if (!number) return;
-        delete state.notes[number];
-        persistNotes();
-        render();
-        els.status.textContent = `${number}번 메모를 삭제했습니다.`;
+        if (isPractice) {
+          const session = practiceNoteSession;
+          if (practiceNoteMessage || !session?.isCurrent() || session.saving) return;
+          session.saving = true;
+          els.noteSave.disabled = els.noteDelete.disabled = els.noteInput.readOnly = true;
+          setNoteFeedback("메모를 동기화하는 중입니다.");
+          try {
+            await session.write(number, note);
+          } catch (error) {
+            if (practiceNoteSession === session && session.isCurrent() && state.noteNumber === number) {
+              setNoteFeedback(`메모를 ${action}하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.`);
+            }
+            console.error(error);
+            return;
+          } finally {
+            session.saving = false;
+            if (practiceNoteSession === session && session.isCurrent() && state.noteNumber === number) {
+              els.noteSave.disabled = els.noteInput.readOnly = false;
+              els.noteDelete.disabled = !hasNote(number);
+            }
+          }
+          if (practiceNoteSession !== session || !session.isCurrent() || state.noteNumber !== number) return;
+        } else {
+          if (note) state.notes[number] = note;
+          else delete state.notes[number];
+          persistNotes();
+          render();
+        }
+        els.status.textContent = `${number}번 메모를 ${action}했습니다.`;
         closeNote();
       }
 
@@ -749,10 +785,10 @@
       });
 
       els.noteClose.addEventListener("click", closeNote);
-      els.noteSave.addEventListener("click", saveNote);
-      els.noteDelete.addEventListener("click", deleteNote);
+      els.noteSave.addEventListener("click", () => submitNote(els.noteInput.value.trim()));
+      els.noteDelete.addEventListener("click", () => submitNote("", "삭제"));
       els.noteDialog.addEventListener("close", () => {
-        state.noteNumber = null;
+        if (!els.noteDialog.open) state.noteNumber = null;
       });
 
       document.addEventListener("click", (event) => {
@@ -826,6 +862,72 @@
           });
         });
         showCollection(rows, starts);
+        Promise.all([
+          import("../../assets/firebase-auth-default.js?v=20261118-admin-apps"),
+          import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js")
+        ]).then(([auth, firestore]) => watchPracticeNotes(auth, firestore)).catch(showPracticeNoteError);
+      }
+
+      function refreshNoteMarks() {
+        els.cardList.querySelectorAll("[data-open-note]").forEach((button) => {
+          button.classList.toggle("has-note", hasNote(button.dataset.openNote));
+        });
+      }
+
+      function setPracticeNoteMessage(message) {
+        practiceNoteMessage = message;
+        if (els.noteDialog.open && !state.noteNumber) {
+          els.noteContext.textContent = message || "메모 버튼을 다시 눌러 주세요.";
+        }
+      }
+
+      function clearPracticeNotes(message) {
+        practiceNoteSession?.unsubscribe?.();
+        practiceNoteSession = null;
+        state.notes = {};
+        if (state.noteNumber) {
+          closeNote();
+          els.noteContext.textContent = "";
+        }
+        els.noteInput.value = "";
+        setNoteFeedback("");
+        setPracticeNoteMessage(message);
+        refreshNoteMarks();
+      }
+
+      function showPracticeNoteError(error) {
+        console.error(error);
+        clearPracticeNotes(NOTE_LOAD_ERROR);
+      }
+
+      function watchPracticeNotes({ db, currentUser, onAuthChange }, { collection, doc, onSnapshot, setDoc, deleteDoc }) {
+        onAuthChange((user) => {
+          clearPracticeNotes(user ? "메모를 불러오는 중입니다." : NOTE_LOGIN_REQUIRED);
+          if (!user) return;
+
+          const notesRef = collection(db, "users", user.uid, "sentences1000Notes");
+          const session = {
+            saving: false,
+            isCurrent: () => currentUser()?.uid === user.uid,
+            write(number, note) {
+              const noteRef = doc(notesRef, String(number));
+              return note ? setDoc(noteRef, { text: note }) : deleteDoc(noteRef);
+            }
+          };
+          practiceNoteSession = session;
+          session.unsubscribe = onSnapshot(notesRef, { includeMetadataChanges: true }, (snapshot) => {
+            if (practiceNoteSession !== session || !session.isCurrent()) return;
+            // Do not enable editing before the first server-backed snapshot.
+            if (practiceNoteMessage && snapshot.metadata.fromCache) return;
+            state.notes = Object.fromEntries(snapshot.docs
+              .map((entry) => [entry.id, entry.data().text])
+              .filter(([id, text]) => /^[1-9]\d*$/.test(id) && typeof text === "string"));
+            setPracticeNoteMessage("");
+            refreshNoteMarks();
+          }, (error) => {
+            if (practiceNoteSession === session && session.isCurrent()) showPracticeNoteError(error);
+          });
+        }, showPracticeNoteError);
       }
 
       function isOriginalCollection(rows) {
