@@ -708,6 +708,11 @@ h1 {
   }
 }
 
+@media (min-width: 861px) {
+  .sidebar-content { flex-grow: 1; }
+  .sidebar-links > .auth-panel { margin-block-start: auto; }
+}
+
 @media (max-width: 860px) {
   html:has(.app-shell) {
     overscroll-behavior-x: none;

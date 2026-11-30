@@ -8,7 +8,7 @@
       name="description"
       content="학습, 도구, 게임을 위한 작은 웹 앱을 모아 둔 포털"
     />
-    <link rel="stylesheet" href="assets/styles.css?v=20261128-compact-menu" />
+    <link rel="stylesheet" href="assets/styles.css?v=20261201-sidebar-account" />
   </head>
   <body>
     <main class="app-shell">
@@ -20,30 +20,6 @@
         </button>
         <div class="sidebar-content" id="sidebar-content">
         <div class="sidebar-links">
-
-        <!-- 로그인 영역 -->
-        <div class="auth-panel" id="auth-panel">
-          <!-- 로그인 전 -->
-          <button class="auth-login-btn" id="btn-login" type="button" hidden>
-            <svg width="16" height="16" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-              <path fill="#4285F4" d="M44.5 20H24v8.5h11.8C34.5 33.7 29.8 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.8 0 20-7.8 20-21 0-1.4-.1-2.7-.5-4z"/>
-              <path fill="#34A853" d="M6.3 14.7l7 5.1C15 16.1 19.1 13 24 13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 5.1 29.6 3 24 3c-7.7 0-14.4 4.4-17.7 11.7z"/>
-              <path fill="#FBBC05" d="M24 45c5.5 0 10.5-1.9 14.4-5l-6.7-5.5C29.6 36 26.9 37 24 37c-5.8 0-10.5-3.3-11.8-8.4l-7 5.4C8.1 40.8 15.5 45 24 45z"/>
-              <path fill="#EA4335" d="M44.5 20H24v8.5h11.8c-.6 2.8-2.3 5.1-4.7 6.6l6.7 5.5C41.8 37.3 45 31.1 45 24c0-1.4-.2-2.7-.5-4z"/>
-            </svg>
-            Google로 로그인
-          </button>
-
-          <!-- 로그인 후 -->
-          <div class="auth-user" id="auth-user" hidden>
-            <a href="https://myaccount.google.com" target="_blank" rel="noopener" class="auth-profile-link">
-              <img class="auth-avatar" id="auth-avatar" alt="" width="28" height="28" referrerpolicy="no-referrer" hidden />
-              <span class="auth-name" id="auth-name"></span>
-            </a>
-            <button class="auth-logout-btn" id="btn-logout" type="button">로그아웃</button>
-          </div>
-          <p class="auth-error" id="auth-error" role="alert" hidden></p>
-        </div>
 
         <nav class="site-menu" aria-label="메인 메뉴">
           <button
@@ -85,6 +61,30 @@
           </button>
           <div class="site-menu" id="admin-app-list" hidden></div>
         </nav>
+
+        <!-- 로그인 영역 -->
+        <div class="auth-panel" id="auth-panel">
+          <!-- 로그인 전 -->
+          <button class="auth-login-btn" id="btn-login" type="button" hidden>
+            <svg width="16" height="16" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path fill="#4285F4" d="M44.5 20H24v8.5h11.8C34.5 33.7 29.8 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.8 0 20-7.8 20-21 0-1.4-.1-2.7-.5-4z"/>
+              <path fill="#34A853" d="M6.3 14.7l7 5.1C15 16.1 19.1 13 24 13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 5.1 29.6 3 24 3c-7.7 0-14.4 4.4-17.7 11.7z"/>
+              <path fill="#FBBC05" d="M24 45c5.5 0 10.5-1.9 14.4-5l-6.7-5.5C29.6 36 26.9 37 24 37c-5.8 0-10.5-3.3-11.8-8.4l-7 5.4C8.1 40.8 15.5 45 24 45z"/>
+              <path fill="#EA4335" d="M44.5 20H24v8.5h11.8c-.6 2.8-2.3 5.1-4.7 6.6l6.7 5.5C41.8 37.3 45 31.1 45 24c0-1.4-.2-2.7-.5-4z"/>
+            </svg>
+            Google로 로그인
+          </button>
+
+          <!-- 로그인 후 -->
+          <div class="auth-user" id="auth-user" hidden>
+            <a href="https://myaccount.google.com" target="_blank" rel="noopener" class="auth-profile-link">
+              <img class="auth-avatar" id="auth-avatar" alt="" width="28" height="28" referrerpolicy="no-referrer" hidden />
+              <span class="auth-name" id="auth-name"></span>
+            </a>
+            <button class="auth-logout-btn" id="btn-logout" type="button">로그아웃</button>
+          </div>
+          <p class="auth-error" id="auth-error" role="alert" hidden></p>
+        </div>
         </div>
         </div>
       </section>
