@@ -112,6 +112,7 @@ button, input { font: inherit; }
 
 .photo-card {
   display: block;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   border: 0;
   border-radius: 0;
@@ -123,16 +124,9 @@ button, input { font: inherit; }
 .photo-card img {
   display: block;
   width: 100%;
-  height: auto;
-}
-
-.photo-card.is-portrait {
-  aspect-ratio: 4 / 5;
-}
-
-.photo-card.is-portrait img {
   height: 100%;
   object-fit: cover;
+  object-position: center;
 }
 
 .photo-card:focus-visible { outline: 3px solid var(--photo-accent); outline-offset: 3px; }

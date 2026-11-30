@@ -83,9 +83,6 @@ function renderPhotos() {
     card.setAttribute("aria-label", `${photoCaption(photo)} 사진 크게 보기`);
 
     const image = document.createElement("img");
-    image.addEventListener("load", () => {
-      card.classList.toggle("is-portrait", image.naturalHeight > image.naturalWidth);
-    }, { once: true });
     image.alt = photoCaption(photo);
     image.loading = "lazy";
     image.src = photo.thumbnailUrl || photo.imageUrl;
