@@ -95,11 +95,11 @@ function renderPhotos() {
 
 async function loadPhotos() {
   try {
-    // Sorting here keeps older photos that have no upload timestamp in the gallery.
+    // Use only the capture month, even for older records that include a day and time.
     const snapshot = await getDocs(collection(db, "photos"));
     photos = snapshot.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) =>
-      (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0)
-      || (b.takenAt || "").localeCompare(a.takenAt || ""));
+      (b.takenAt || "").slice(0, 7).localeCompare((a.takenAt || "").slice(0, 7))
+      || (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
     renderPhotos();
   } catch (error) {
     console.error(error);
