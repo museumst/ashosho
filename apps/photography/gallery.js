@@ -117,7 +117,7 @@ sliderClose.addEventListener("click", () => slider.close());
 sliderPrev.addEventListener("click", () => moveSlide(-1));
 sliderNext.addEventListener("click", () => moveSlide(1));
 slider.addEventListener("click", (event) => {
-  if (event.target === slider) slider.close();
+  if (event.target === slider || event.target === sliderImage) slider.close();
 });
 document.addEventListener("keydown", (event) => {
   if (!slider.open) return;
