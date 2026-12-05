@@ -60,6 +60,8 @@ input {
 }
 
 .app-list-pane {
+  --muted: #484f57;
+  --red: #942e25;
   /* 왼쪽 메뉴영역: 앱 이름 목록이 들어가는 영역 */
   display: flex;
   min-width: 0;
@@ -67,9 +69,7 @@ input {
   justify-content: flex-start;
   border-right: 1px solid var(--line);
   padding: 24px;
-  background:
-    linear-gradient(135deg, rgba(15, 118, 110, 0.09), transparent 42%),
-    var(--bg);
+  background: #c8c8c8;
 }
 
 .sidebar-content {
