@@ -60,16 +60,15 @@ input {
 }
 
 .app-list-pane {
-  --muted: #484f57;
-  --red: #942e25;
+  --muted: #343b43;
+  --red: #731a14;
+  --accent-strong: #00453f;
   /* 왼쪽 메뉴영역: 앱 이름 목록이 들어가는 영역 */
   display: flex;
   min-width: 0;
   flex-direction: column;
   justify-content: flex-start;
-  border-right: 1px solid var(--line);
   padding: 24px;
-  background: #c8c8c8;
 }
 
 .sidebar-content {
@@ -328,10 +327,8 @@ h1 {
   background: rgba(255, 255, 255, 0.72);
 }
 
-.app-detail-pane.is-photography {
-  background: #afb4ae;
-}
-
+.app-list-pane,
+.app-detail-pane.is-photography,
 .app-detail-pane.is-board {
   background: #a8a8a8;
 }
@@ -745,8 +742,6 @@ h1 {
   }
 
   .app-list-pane {
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
     padding-block-start: 8px;
   }
 
