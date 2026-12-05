@@ -25,7 +25,9 @@ const SANITIZE_OPTIONS = {
   ALLOWED_ATTR: ["href", "target", "rel", "class"],
 };
 
-const isEmbedded = new URLSearchParams(window.location.search).has("embed");
+const params = new URLSearchParams(window.location.search);
+const isEmbedded = params.has("embed");
+const section = params.get("section") === "notice" ? "notice" : "review";
 const loginButton = document.querySelector("#board-login");
 const composer = document.querySelector("#board-composer");
 const imageInput = document.querySelector("#board-image-input");
@@ -37,6 +39,10 @@ const statusElement = document.querySelector("#board-status");
 const feed = document.querySelector("#board-feed");
 
 document.documentElement.classList.toggle("is-embedded", isEmbedded);
+if (section === "notice") {
+  document.title = "Notice | grayrockclub";
+  document.querySelector(".board-page").setAttribute("aria-label", "Notice");
+}
 
 let quill;
 let currentUser = null;
@@ -260,7 +266,7 @@ async function savePost() {
     if (editingId) {
       await updateDoc(postRef, payload);
     } else {
-      await setDoc(postRef, { ...payload, createdAt: serverTimestamp() });
+      await setDoc(postRef, { ...payload, section, createdAt: serverTimestamp() });
     }
     await Promise.all(removedImages.map((image) => deleteObject(ref(storage, image.path)).catch(() => {})));
     resetComposer();
@@ -289,7 +295,10 @@ async function deletePost(post) {
 async function loadPosts() {
   try {
     const snapshot = await getDocs(query(collection(db, "boardPosts"), orderBy("createdAt", "desc")));
-    posts = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+    // Existing Board posts have no section and belong to Review.
+    posts = snapshot.docs
+      .map((item) => ({ id: item.id, ...item.data() }))
+      .filter((post) => (post.section ?? "review") === section);
     renderPosts();
   } catch (error) {
     console.error(error);

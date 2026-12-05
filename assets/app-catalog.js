@@ -312,12 +312,14 @@ const sidebarCloseIcon = document.querySelector("#sidebar-close-icon");
 const sidebarOpenIcon = document.querySelector("#sidebar-open-icon");
 const photographyFrame = document.querySelector("#photography-frame");
 const boardFrame = document.querySelector("#board-frame");
+const noticeFrame = document.querySelector("#notice-frame");
 const photographyMenu = document.querySelector("#photography-menu");
 const photographyAccordion = document.querySelector("#photography-accordion");
 const photographySearch = document.querySelector("#photography-search");
 const appsMenu = document.querySelector("#apps-menu");
 const appsAccordion = document.querySelector("#apps-accordion");
 const boardMenu = document.querySelector("#board-menu");
+const noticeMenu = document.querySelector("#notice-menu");
 
 let selectedIndex = -1;
 let selectedView = "photography";
@@ -354,7 +356,8 @@ function syncAppRoute() {
     setPhotographyOpen(false);
     if (!apps[selectedIndex].adminOnly) setAppsOpen(true);
   } else {
-    selectedView = history.state?.section === "board" ? "board" : "photography";
+    const section = history.state?.section;
+    selectedView = section === "board" || section === "notice" ? section : "photography";
     if (appUrl && (index === -1 || authChecked)) {
       history.replaceState(history.state, "", appRoute());
     }
@@ -391,6 +394,7 @@ function renderMenu() {
   photographyMenu.classList.toggle("is-active", selectedView === "photography");
   appsMenu.classList.toggle("is-active", selectedView === "apps" && !apps[selectedIndex]?.adminOnly);
   boardMenu.classList.toggle("is-active", selectedView === "board");
+  noticeMenu.classList.toggle("is-active", selectedView === "notice");
 }
 
 function isAppVisible(app) {
@@ -431,11 +435,13 @@ function renderList() {
 
 function renderDetail() {
   const isPhotography = selectedView === "photography";
-  const isBoard = selectedView === "board";
+  const isReview = selectedView === "board";
+  const isNotice = selectedView === "notice";
   photographyFrame.hidden = !isPhotography;
-  boardFrame.hidden = !isBoard;
+  boardFrame.hidden = !isReview;
+  noticeFrame.hidden = !isNotice;
   detailPane.classList.toggle("is-photography", isPhotography);
-  detailPane.classList.toggle("is-board", isBoard);
+  detailPane.classList.toggle("is-board", isReview || isNotice);
   const runningApp = apps[selectedIndex];
   if (runningFrame && runningFrame.getAttribute("src") !== runningApp?.app_url) {
     if (runningFrame.getAttribute("src") === "apps/photography/upload.html") photographyFrame.removeAttribute("src");
@@ -460,10 +466,9 @@ function renderDetail() {
     return;
   }
 
-  if (isBoard) {
-    if (!boardFrame.getAttribute("src")) {
-      boardFrame.src = "apps/board/index.html?embed=1";
-    }
+  const feedFrame = isNotice ? noticeFrame : boardFrame;
+  if ((isReview || isNotice) && !feedFrame.getAttribute("src")) {
+    feedFrame.src = `apps/board/index.html?embed=1&section=${isNotice ? "notice" : "review"}&v=20261205`;
   }
 }
 
@@ -494,6 +499,7 @@ appNameList.closest(".site-menu").addEventListener("click", (event) => {
 
 photographyMenu.addEventListener("click", () => selectSection("photography"));
 boardMenu.addEventListener("click", () => selectSection("board"));
+noticeMenu.addEventListener("click", () => selectSection("notice"));
 appsMenu.addEventListener("click", () => {
   setPhotographyOpen(false);
   setAppsOpen(!appsOpen);

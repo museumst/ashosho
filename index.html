@@ -57,7 +57,10 @@
             <div class="app-name-list" id="app-name-list" aria-label="앱 목록"></div>
           </div>
           <button class="site-menu-button" id="board-menu" type="button">
-            Board
+            Review
+          </button>
+          <button class="site-menu-button" id="notice-menu" type="button">
+            Notice
           </button>
           <div class="site-menu" id="admin-app-list" hidden></div>
         </nav>
@@ -96,13 +99,14 @@
           title="Photos"
           hidden
         ></iframe>
-        <iframe class="board-frame" id="board-frame" title="Board" hidden></iframe>
+        <iframe class="board-frame" id="board-frame" title="Review" hidden></iframe>
+        <iframe class="board-frame" id="notice-frame" title="Notice" hidden></iframe>
       </section>
     </main>
 
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
     <script src="assets/mobile-app-scroll.js" defer></script>
-    <script src="assets/app-catalog.js?v=20261128-english-menu" defer></script>
+    <script src="assets/app-catalog.js?v=20261205-review-notice" defer></script>
     <script type="module">
       import { loginWithGoogle, logout, onAuthChange } from './assets/firebase-auth-default.js?v=20260607';
 
