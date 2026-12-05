@@ -8,7 +8,7 @@
       name="description"
       content="학습, 도구, 게임을 위한 작은 웹 앱을 모아 둔 포털"
     />
-    <link rel="stylesheet" href="assets/styles.css?v=20261206-sidebar-c8" />
+    <link rel="stylesheet" href="assets/styles.css?v=20261206-photo-settings" />
   </head>
   <body>
     <main class="app-shell">
@@ -62,7 +62,6 @@
           <button class="site-menu-button" id="notice-menu" type="button">
             Notice
           </button>
-          <div class="site-menu" id="admin-app-list" hidden></div>
         </nav>
 
         <!-- 로그인 영역 -->
@@ -84,7 +83,12 @@
               <img class="auth-avatar" id="auth-avatar" alt="" width="28" height="28" referrerpolicy="no-referrer" hidden />
               <span class="auth-name" id="auth-name"></span>
             </a>
-            <button class="auth-logout-btn" id="btn-logout" type="button">로그아웃</button>
+            <div class="auth-actions">
+              <button class="auth-logout-btn" id="btn-logout" type="button">로그아웃</button>
+              <button class="auth-manage-btn" id="btn-manage-photos" type="button" aria-label="Manage Photos" title="Manage Photos" hidden>
+                <i data-lucide="settings" aria-hidden="true"></i><span aria-hidden="true">&#9881;</span>
+              </button>
+            </div>
           </div>
           <p class="auth-error" id="auth-error" role="alert" hidden></p>
         </div>
@@ -106,7 +110,7 @@
 
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
     <script src="assets/mobile-app-scroll.js" defer></script>
-    <script src="assets/app-catalog.js?v=20261206-gallery-focus" defer></script>
+    <script src="assets/app-catalog.js?v=20261206-photo-settings" defer></script>
     <script type="module">
       import { loginWithGoogle, logout, onAuthChange } from './assets/firebase-auth-default.js?v=20260607';
 
@@ -120,7 +124,7 @@
 
       function publishAuthState(user) {
         window.dispatchEvent(new CustomEvent('grayrockclub-auth-change', {
-          detail: { isAdmin: user?.email === ADMIN_EMAIL }
+          detail: { isAdmin: user?.email === ADMIN_EMAIL && user.emailVerified }
         }));
       }
 

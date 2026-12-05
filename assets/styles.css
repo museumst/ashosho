@@ -144,6 +144,7 @@ input {
 .auth-user {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
 }
+.auth-actions { display: flex; align-items: center; gap: 4px; }
 .auth-profile-link {
   display: flex; align-items: center; gap: 8px;
   min-width: 0; max-width: 100%;
@@ -168,6 +169,22 @@ input {
   cursor: pointer; transition: .15s; white-space: nowrap;
 }
 .auth-logout-btn:hover { border-color: var(--red,#c24135); color: var(--red,#c24135); }
+.auth-manage-btn {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.auth-manage-btn svg { width: 19px; height: 19px; }
+.auth-manage-btn:has(svg) span { display: none; }
+.auth-manage-btn:hover,
+.auth-manage-btn[aria-current="page"] { color: var(--text); }
+.auth-manage-btn:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -4px; }
 .auth-error {
   margin: 8px 0 0;
   color: var(--red, #c24135);

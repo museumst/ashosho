@@ -303,7 +303,9 @@ const apps = [
 ];
 
 const appNameList = document.querySelector("#app-name-list");
-const adminAppList = document.querySelector("#admin-app-list");
+const managePhotosButton = document.querySelector("#btn-manage-photos");
+const managePhotosUrl = "apps/photography/upload.html";
+const managePhotosIndex = apps.findIndex((app) => app.app_url === managePhotosUrl);
 const appShell = document.querySelector(".app-shell");
 const detailPane = document.querySelector("#app-detail-pane");
 const sidebarToggle = document.querySelector("#sidebar-toggle");
@@ -350,7 +352,7 @@ function appRoute(appUrl) {
 function syncAppRoute() {
   const appUrl = new URLSearchParams(window.location.search).get("app");
   const index = apps.findIndex((app) => app.app_url === appUrl && app.status === "ready" && app.menuVisible !== false);
-  selectedIndex = isAppVisible(apps[index]) ? index : -1;
+  selectedIndex = isAppAccessible(apps[index]) ? index : -1;
   if (selectedIndex !== -1) {
     selectedView = "apps";
     setPhotographyOpen(false);
@@ -395,22 +397,24 @@ function renderMenu() {
   appsMenu.classList.toggle("is-active", selectedView === "apps" && !apps[selectedIndex]?.adminOnly);
   boardMenu.classList.toggle("is-active", selectedView === "board");
   noticeMenu.classList.toggle("is-active", selectedView === "notice");
+  managePhotosButton.setAttribute("aria-current", selectedIndex === managePhotosIndex ? "page" : "false");
 }
 
-function isAppVisible(app) {
+function isAppAccessible(app) {
   return Boolean(app && app.menuVisible !== false && (!app.adminOnly || isAdmin));
 }
 
 function setAdminAccess(isAllowed) {
   isAdmin = isAllowed;
   authChecked = true;
+  managePhotosButton.hidden = !isAdmin;
   syncAppRoute();
 }
 
-function renderAppList(list, adminOnly) {
-  list.innerHTML = apps
+function renderList() {
+  appNameList.innerHTML = apps
     .map((app, index) => {
-      if (Boolean(app.adminOnly) !== adminOnly || !isAppVisible(app)) return "";
+      if (app.adminOnly || app.menuVisible === false) return "";
       return `
         <button
           class="app-name-button ${index === selectedIndex ? "is-active" : ""}"
@@ -427,12 +431,6 @@ function renderAppList(list, adminOnly) {
     .join("");
 }
 
-function renderList() {
-  renderAppList(appNameList, false);
-  renderAppList(adminAppList, true);
-  adminAppList.hidden = !isAdmin;
-}
-
 function renderDetail() {
   const isPhotography = selectedView === "photography";
   const isReview = selectedView === "board";
@@ -444,7 +442,7 @@ function renderDetail() {
   detailPane.classList.toggle("is-board", isReview || isNotice);
   const runningApp = apps[selectedIndex];
   if (runningFrame && runningFrame.getAttribute("src") !== runningApp?.app_url) {
-    if (runningFrame.getAttribute("src") === "apps/photography/upload.html") photographyFrame.removeAttribute("src");
+    if (runningFrame.getAttribute("src") === managePhotosUrl) photographyFrame.removeAttribute("src");
     runningFrame.remove();
     runningFrame = undefined;
   }
@@ -474,7 +472,7 @@ function renderDetail() {
 
 function selectApp(index) {
   const app = apps[index];
-  if (index === selectedIndex || !isAppVisible(app) || app.status !== "ready" || !app.app_url) return;
+  if (index === selectedIndex || !isAppAccessible(app) || app.status !== "ready" || !app.app_url) return;
   history.pushState(null, "", appRoute(app.app_url));
   syncAppRoute();
   runningFrame?.focus();
@@ -491,12 +489,13 @@ function selectSection(section) {
   syncAppRoute();
 }
 
-appNameList.closest(".site-menu").addEventListener("click", (event) => {
+appNameList.addEventListener("click", (event) => {
   const button = event.target.closest(".app-name-button");
   if (!button) return;
   selectApp(Number(button.dataset.index));
 });
 
+managePhotosButton.addEventListener("click", () => selectApp(managePhotosIndex));
 photographyMenu.addEventListener("click", () => selectSection("photography"));
 boardMenu.addEventListener("click", () => selectSection("board"));
 noticeMenu.addEventListener("click", () => selectSection("notice"));
