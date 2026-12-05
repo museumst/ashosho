@@ -51,7 +51,7 @@ input {
   /* 메인 포털의 좌우 2분할 레이아웃 */
   display: grid;
   /* 첫 번째 값이 메뉴영역 폭, 두 번째 값이 오른쪽 상세영역 폭 */
-  grid-template-columns: clamp(240px, 22vw, 360px) minmax(0, 1fr);
+  grid-template-columns: clamp(216px, 19.8vw, 324px) minmax(0, 1fr);
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
