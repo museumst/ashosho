@@ -466,7 +466,7 @@ function renderDetail() {
 
   const feedFrame = isNotice ? noticeFrame : boardFrame;
   if ((isReview || isNotice) && !feedFrame.getAttribute("src")) {
-    feedFrame.src = `apps/board/index.html?embed=1&section=${isNotice ? "notice" : "review"}&v=20261205`;
+    feedFrame.src = `apps/board/index.html?embed=1&section=${isNotice ? "notice" : "review"}&v=20261206-board-gray`;
   }
 }
 

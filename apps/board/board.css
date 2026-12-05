@@ -1,11 +1,11 @@
 :root {
-  --board-bg: #f5f5f2;
+  --board-bg: #a8a8a8;
   --board-surface: #ffffff;
   --board-text: #202124;
-  --board-muted: #626a73;
+  --board-muted: #343b43;
   --board-line: #d9ded9;
-  --board-accent: #0f766e;
-  --board-danger: #b42318;
+  --board-accent: #00453f;
+  --board-danger: #731a14;
 }
 
 * { box-sizing: border-box; }
@@ -102,6 +102,7 @@ button, input { font: inherit; }
 .ql-toolbar.ql-snow,
 .ql-container.ql-snow {
   border-color: var(--board-line);
+  background: #f5f5f2;
 }
 
 .ql-toolbar.ql-snow { border-radius: 8px 8px 0 0; }
