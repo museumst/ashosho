@@ -213,6 +213,18 @@ h1 {
   gap: 12px;
 }
 
+.social-links { display: flex; gap: 4px; }
+.social-links a {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  color: var(--muted);
+}
+.social-links svg { fill: currentColor; }
+.social-links a:hover { color: var(--text); }
+.social-links a:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -2px; }
+
 .site-menu-button {
   display: flex;
   align-items: center;
