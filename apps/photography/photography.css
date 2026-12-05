@@ -17,6 +17,8 @@ body {
   font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
 
+.photo-gallery { --photo-bg: #dedede; }
+
 button, input { font: inherit; }
 
 .photo-page {
