@@ -1,5 +1,5 @@
 import { auth, loginWithGoogle, logout, onAuthChange } from "../../assets/firebase-auth-default.js?v=20261117-photography";
-import { changePhotoVisibility, createPhoto, deletePhoto, finishCleanup, IMAGE_TYPES, listManagedPhotos, MAX_FILE_SIZE, readPhotoFile, savePhotoImages } from "./photo-store.js?v=20261121-manage";
+import { changePhotoVisibility, createPhoto, deletePhoto, finishCleanup, IMAGE_TYPES, listManagedPhotos, MAX_FILE_SIZE, readPhotoFile, savePhotoImages, updatePhotoDetails } from "./photo-store.js?v=20261205-manage-details";
 
 const ADMIN_EMAIL = "museumst@gmail.com";
 const loginButton = document.querySelector("#login-button");
@@ -24,6 +24,17 @@ const managePane = document.querySelector("#manage-pane");
 const manageList = document.querySelector("#photo-manage-list");
 const manageStatus = document.querySelector("#manage-status");
 const replaceFile = document.querySelector("#replace-file");
+const managementDialog = document.querySelector("#photo-management-dialog");
+const managementForm = document.querySelector("#photo-management-form");
+const managementTitle = document.querySelector("#management-title");
+const managementPhotoLabel = document.querySelector("#management-photo-label");
+const managementDialogStatus = document.querySelector("#management-dialog-status");
+const managementCancel = document.querySelector("#management-cancel");
+const managementConfirm = document.querySelector("#management-confirm");
+const editFields = document.querySelector("#photo-edit-fields");
+const editYear = document.querySelector("#edit-year");
+const editMonth = document.querySelector("#edit-month");
+const editPlace = document.querySelector("#edit-place");
 const backLink = document.querySelector(".photo-back");
 if (window.parent !== window) {
   backLink.href = "../../index.html";
@@ -32,6 +43,7 @@ if (window.parent !== window) {
 const previewUrls = new Set();
 let selectedTab = uploadTab;
 let replacement;
+let managementSelection;
 let busy = false;
 let loadVersion = 0;
 
@@ -58,8 +70,9 @@ function parseTags(value) {
   return [...new Set(value.split(",").map((tag) => tag.trim()).filter(Boolean))];
 }
 
-function normalize(value = "") {
-  return value.toLocaleLowerCase("ko-KR").replace(/[\s._/-]/g, "");
+function formatCaptureMonth(year, month) {
+  if (!Number.isInteger(year) || year < 1 || year > 9999 || !Number.isInteger(month) || month < 1 || month > 12) return "";
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}`;
 }
 
 async function createThumbnail(file) {
@@ -100,6 +113,9 @@ function updateAccess(user) {
     clearManageList();
     replacement = undefined;
     replaceFile.value = "";
+    managementSelection = undefined;
+    if (managementDialog.open) managementDialog.close();
+    managementForm.reset();
     setStatus("", false, manageStatus);
   } else if (selectedTab === manageTab) {
     loadManageList();
@@ -126,22 +142,18 @@ async function uploadPhoto(event) {
   }
 
   const place = placeInput.value.trim();
-  const year = takenYear.valueAsNumber;
-  const month = takenMonth.value;
-  if (!Number.isInteger(year) || year < 1 || year > 9999 || !/^(0[1-9]|1[0-2])$/.test(month)) {
+  const takenAt = formatCaptureMonth(takenYear.valueAsNumber, Number(takenMonth.value));
+  if (!takenAt) {
     setStatus("올바른 촬영 연도와 월을 선택하세요.", true);
     return;
   }
-  const takenAt = `${String(year).padStart(4, "0")}-${month}`;
   const tags = parseTags(tagsInput.value);
   submitButton.disabled = true;
   setStatus("업로드를 시작합니다.");
 
   try {
     const thumbnail = await createThumbnail(file);
-    await createPhoto(file, thumbnail, {
-      takenAt, place, tags, searchText: normalize([takenAt, place, ...tags].join(" ")),
-    }, (snapshot) => {
+    await createPhoto(file, thumbnail, { takenAt, place, tags }, (snapshot) => {
       const progress = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
       setStatus(`사진 업로드 중: ${progress}%`);
     });
@@ -182,11 +194,12 @@ function setManagementBusy(value) {
 }
 
 async function runManagement(action, message) {
-  if (busy || !isAdmin()) return;
+  if (busy || !isAdmin()) return false;
   setManagementBusy(true);
   setStatus("처리 중입니다.", false, manageStatus);
+  let complete = false;
   try {
-    const complete = await action();
+    complete = await action();
     if (isAdmin()) setStatus(complete ? message : "이전 파일이 아직 남아 있습니다. ‘파일 정리 재시도’를 눌러주세요.", !complete, manageStatus);
   } catch (error) {
     console.error(error);
@@ -195,6 +208,26 @@ async function runManagement(action, message) {
     await loadManageList(true);
     setManagementBusy(false);
   }
+  return complete;
+}
+
+function showManagementDialog(photo, label, deleting) {
+  if (busy || !isAdmin() || managementDialog.open) return;
+  managementSelection = { photo, deleting };
+  managementTitle.textContent = deleting ? "정말 삭제하겠습니까?" : "촬영 정보 수정";
+  managementPhotoLabel.textContent = label;
+  editFields.disabled = editFields.hidden = deleting;
+  if (!deleting) {
+    editYear.value = photo.takenAt?.slice(0, 4) || "";
+    editMonth.value = photo.takenAt?.slice(5, 7) || "";
+    editPlace.value = photo.place || "";
+  }
+  managementConfirm.hidden = managementConfirm.disabled = false;
+  managementConfirm.classList.toggle("is-danger", deleting);
+  managementConfirm.textContent = deleting ? "예" : "저장";
+  managementCancel.textContent = "취소";
+  managementDialogStatus.hidden = true;
+  managementDialog.showModal();
 }
 
 function renderManagedPhoto(photo) {
@@ -247,6 +280,9 @@ function renderManagedPhoto(photo) {
     button.addEventListener("click", handler);
     actions.append(button);
   }
+  if (!photo.deleting) {
+    addAction("촬영 정보 수정", () => showManagementDialog(photo, label, false), "pencil");
+  }
   if (photo.cleanup?.length) {
     addAction("파일 정리 재시도", () => runManagement(() => finishCleanup(photo), "파일 정리를 완료했습니다."));
   } else {
@@ -259,9 +295,7 @@ function renderManagedPhoto(photo) {
       if (!photo.hidden && !window.confirm(`${label}\n이 사진을 가리고 기존 사진 링크를 끊을까요?`)) return;
       runManagement(() => changePhotoVisibility(photo), photo.hidden ? "다시 공개했습니다." : "사진을 가리고 기존 링크를 차단했습니다.");
     }, photo.hidden ? "eye" : "eye-off");
-    addAction("삭제", () => {
-      if (window.confirm(`${label}\n원본과 썸네일을 삭제할까요?`)) runManagement(() => deletePhoto(photo), "사진을 삭제했습니다.");
-    }, "trash-2");
+    addAction("삭제", () => showManagementDialog(photo, label, true), "trash-2");
   }
   row.append(image, meta, actions);
   manageList.append(row);
@@ -288,6 +322,45 @@ async function loadManageList(keepStatus = false) {
     setStatus("관리 목록을 불러오지 못했습니다. Firebase 규칙을 확인한 뒤 사진 관리 탭을 다시 열어주세요.", true, manageStatus);
   }
 }
+
+managementCancel.addEventListener("click", () => managementDialog.close());
+managementDialog.addEventListener("close", () => {
+  if (!managementDialog.open) managementSelection = undefined;
+});
+managementForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const selection = managementSelection;
+  if (!selection || busy || !isAdmin()) return;
+
+  const { photo, deleting } = selection;
+  const takenAt = formatCaptureMonth(editYear.valueAsNumber, editMonth.valueAsNumber);
+  const place = editPlace.value.trim();
+  managementDialogStatus.hidden = false;
+  if (!deleting && (!takenAt || !place)) {
+    setStatus("촬영 연도, 월, 장소를 입력하세요.", true, managementDialogStatus);
+    return;
+  }
+  managementConfirm.disabled = editFields.disabled = true;
+  managementCancel.textContent = "닫기";
+  setStatus("처리 중입니다.", false, managementDialogStatus);
+  const completed = deleting
+    ? await runManagement(() => deletePhoto(photo), "사진을 삭제했습니다.")
+    : await runManagement(() => updatePhotoDetails(photo, takenAt, place), "촬영 정보를 수정했습니다.");
+
+  if (managementSelection !== selection || !managementDialog.open) return;
+  if (completed) {
+    managementDialog.close();
+  } else {
+    setStatus(manageStatus.textContent, true, managementDialogStatus);
+    if (deleting) {
+      // Reloaded rows may now need file cleanup rather than another deletion.
+      managementConfirm.hidden = true;
+    } else {
+      managementConfirm.disabled = editFields.disabled = false;
+      managementCancel.textContent = "취소";
+    }
+  }
+});
 
 tabs.addEventListener("click", (event) => {
   const tab = event.target.closest('[role="tab"]');

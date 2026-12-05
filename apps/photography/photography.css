@@ -314,6 +314,23 @@ button, input { font: inherit; }
 .photo-manage-actions .is-danger { color: var(--photo-danger); }
 .photo-button:disabled { cursor: default; opacity: 0.6; }
 
+.photo-management-dialog {
+  width: min(420px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  border: 1px solid var(--photo-line);
+  border-radius: 8px;
+  padding: 20px;
+  background: var(--photo-surface);
+  color: var(--photo-text);
+}
+.photo-management-dialog::backdrop { background: rgba(0, 0, 0, 0.42); }
+.photo-management-dialog h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.photo-management-dialog .photo-message { overflow-wrap: anywhere; }
+.photo-management-dialog .photo-form { margin-top: 16px; gap: 16px; }
+.photo-management-fields { display: grid; gap: 12px; }
+.photo-management-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+.photo-management-buttons .is-danger { border-color: var(--photo-danger); background: var(--photo-danger); }
+
 [hidden] { display: none !important; }
 
 @media (max-width: 860px) {

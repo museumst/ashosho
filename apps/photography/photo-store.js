@@ -15,6 +15,10 @@ function photoPaths(photo) {
   return [photo.storagePath, photo.thumbnailPath].filter(Boolean);
 }
 
+function photoSearchText({ takenAt, place, tags }) {
+  return [takenAt, place, ...(tags || [])].join(" ").toLocaleLowerCase("ko-KR").replace(/[\s._/-]/g, "");
+}
+
 async function removeFiles(paths) {
   const results = await Promise.allSettled(paths.map((path) => deleteObject(ref(storage, path))));
   return paths.filter((_, index) => results[index].status === "rejected" && results[index].reason?.code !== "storage/object-not-found");
@@ -58,7 +62,7 @@ async function withStagedImages(id, hidden, original, thumbnail, commit, onProgr
 export async function createPhoto(original, thumbnail, fields, onProgress) {
   const target = doc(collection(db, PUBLIC));
   await withStagedImages(target.id, false, original, thumbnail, (images) =>
-    setDoc(target, { ...fields, ...images, createdAt: serverTimestamp() }), onProgress);
+    setDoc(target, { ...fields, ...images, searchText: photoSearchText(fields), createdAt: serverTimestamp() }), onProgress);
 }
 
 export async function listManagedPhotos() {
@@ -80,6 +84,17 @@ async function changePhoto(photo, apply) {
     }
     await apply(transaction, source, current);
   });
+}
+
+export async function updatePhotoDetails(photo, captureMonth, place) {
+  await changePhoto(photo, (transaction, source, current) => {
+    if (current.deleting || current.takenAt !== photo.takenAt || current.place !== photo.place) {
+      throw new Error("촬영 정보가 바뀌었습니다. 목록을 다시 확인하세요.");
+    }
+    const takenAt = current.takenAt?.slice(0, 7) === captureMonth ? current.takenAt : captureMonth;
+    transaction.update(source, { takenAt, place, searchText: photoSearchText({ takenAt, place, tags: current.tags }) });
+  });
+  return true;
 }
 
 export async function finishCleanup(photo) {
@@ -123,7 +138,7 @@ export async function deletePhoto(photo) {
     if (!photo.hidden && (await transaction.get(target)).exists()) {
       throw new Error("사진 상태가 바뀌었습니다. 목록을 확인하고 다시 시도하세요.");
     }
-    const data = { storagePath: current.storagePath, takenAt: current.takenAt, place: current.place,
+    const data = { storagePath: current.storagePath ?? null, takenAt: current.takenAt ?? "", place: current.place ?? "",
       deleting: true, cleanup: [...(current.cleanup || []), ...photoPaths(current)] };
     transaction.set(target, data);
     if (!photo.hidden) transaction.delete(source);

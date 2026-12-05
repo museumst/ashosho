@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>사진 업로드 | grayrockclub</title>
-    <link rel="stylesheet" href="photography.css?v=20261126-photo-drop" />
+    <link rel="stylesheet" href="photography.css?v=20261205-manage-details" />
   </head>
   <body>
     <main class="photo-page">
@@ -81,7 +81,35 @@
       </section>
     </main>
 
+    <dialog class="photo-management-dialog" id="photo-management-dialog" aria-labelledby="management-title" aria-describedby="management-photo-label">
+      <h2 id="management-title"></h2>
+      <p class="photo-message" id="management-photo-label"></p>
+      <form class="photo-form" id="photo-management-form">
+        <fieldset class="photo-date photo-management-fields" id="photo-edit-fields" aria-label="촬영 정보">
+          <div class="photo-date-parts">
+            <div class="photo-field">
+              <label for="edit-year">촬영 연도</label>
+              <input id="edit-year" type="number" inputmode="numeric" min="1" max="9999" step="1" required />
+            </div>
+            <div class="photo-field">
+              <label for="edit-month">촬영 월</label>
+              <input id="edit-month" type="number" inputmode="numeric" min="1" max="12" step="1" required />
+            </div>
+          </div>
+          <div class="photo-field">
+            <label for="edit-place">장소</label>
+            <input id="edit-place" type="text" maxlength="80" required />
+          </div>
+        </fieldset>
+        <p class="photo-status" id="management-dialog-status" role="status" hidden></p>
+        <div class="photo-management-buttons">
+          <button class="photo-button" id="management-cancel" type="button" autofocus>취소</button>
+          <button class="photo-button photo-submit" id="management-confirm" type="submit"></button>
+        </div>
+      </form>
+    </dialog>
+
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
-    <script type="module" src="upload.js?v=20261126-photo-drop"></script>
+    <script type="module" src="upload.js?v=20261205-manage-details"></script>
   </body>
 </html>
