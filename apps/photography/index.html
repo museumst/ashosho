@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Photography | grayrockclub</title>
-    <link rel="stylesheet" href="photography.css?v=20261205-mobile-grid" />
+    <link rel="stylesheet" href="photography.css?v=20261205-photo-pages" />
   </head>
   <body>
     <main class="photo-page">
@@ -21,21 +21,28 @@
         <label for="photo-search" class="photo-message" hidden>사진 검색</label>
         <input id="photo-search" type="search" placeholder="날짜, 장소, 태그 검색" autocomplete="off" aria-label="사진 검색" />
       </form>
-      <section class="photo-grid" id="photo-grid" aria-live="polite">
+      <section class="photo-grid" id="photo-grid" aria-label="사진 목록" aria-live="polite" tabindex="-1">
         <p class="photo-message photo-empty">사진을 불러오는 중입니다.</p>
       </section>
+      <nav class="photo-pagination" id="photo-pagination" aria-label="사진 페이지" hidden>
+        <button id="photo-page-prev" type="button" aria-label="이전 페이지"><i data-lucide="minus" aria-hidden="true"></i><span aria-hidden="true">&minus;</span></button>
+        <div class="photo-page-numbers" id="photo-page-numbers"></div>
+        <button id="photo-page-next" type="button" aria-label="다음 페이지"><i data-lucide="plus" aria-hidden="true"></i><span aria-hidden="true">+</span></button>
+      </nav>
     </main>
 
     <dialog class="photo-slider" id="photo-slider" aria-label="사진 슬라이드">
       <button class="photo-slider-close" id="slider-close" type="button" aria-label="사진 슬라이드 닫기">×</button>
       <button class="photo-slider-arrow photo-slider-prev" id="slider-prev" type="button" aria-label="이전 사진">←</button>
       <figure class="photo-slider-figure">
-        <img id="slider-image" alt="" />
+        <img id="slider-preview" alt="" hidden />
+        <p class="photo-message" id="slider-error" role="status" hidden>원본 사진을 불러오지 못했습니다.</p>
         <figcaption id="slider-caption"></figcaption>
       </figure>
       <button class="photo-slider-arrow photo-slider-next" id="slider-next" type="button" aria-label="다음 사진">→</button>
     </dialog>
 
-    <script type="module" src="gallery.js?v=20261205-capture-order"></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script type="module" src="gallery.js?v=20261205-photo-pages"></script>
   </body>
 </html>

@@ -461,7 +461,7 @@ function renderDetail() {
 
   if (isPhotography) {
     if (!photographyFrame.getAttribute("src")) {
-      photographyFrame.src = "apps/photography/index.html?embed=1";
+      photographyFrame.src = "apps/photography/index.html?embed=1&v=20261205-photo-pages";
     }
     return;
   }

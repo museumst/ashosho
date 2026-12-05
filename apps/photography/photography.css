@@ -140,6 +140,35 @@ button, input { font: inherit; }
 
 .photo-empty { grid-column: 1 / -1; padding: 48px 0; }
 
+.photo-pagination,
+.photo-page-numbers {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+
+.photo-pagination { margin-top: 32px; }
+.photo-pagination[hidden], .photo-slider [hidden] { display: none; }
+.photo-pagination button {
+  display: grid;
+  min-width: 34px;
+  min-height: 44px;
+  place-items: center;
+  border: 0;
+  padding: 0 3px;
+  background: transparent;
+  color: var(--photo-text);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.photo-pagination svg { width: 16px; height: 16px; }
+.photo-pagination button:has(svg) span { display: none; }
+.photo-pagination button[aria-current],
+.photo-pagination button:hover:not(:disabled) { color: var(--photo-accent); }
+.photo-pagination button[aria-current] { font-weight: 800; }
+.photo-pagination button:focus-visible { outline: 2px solid var(--photo-accent); outline-offset: -2px; }
+.photo-pagination button:disabled { cursor: default; opacity: 0.35; }
+
 .photo-slider {
   width: 100vw;
   max-width: none;
