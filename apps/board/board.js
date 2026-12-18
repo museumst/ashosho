@@ -30,6 +30,7 @@ const isEmbedded = params.has("embed");
 const section = params.get("section") === "notice" ? "notice" : "review";
 const loginButton = document.querySelector("#board-login");
 const composer = document.querySelector("#board-composer");
+const editor = document.querySelector("#board-editor");
 const imageInput = document.querySelector("#board-image-input");
 const imageButton = document.querySelector(".board-image-button");
 const draftImagesElement = document.querySelector("#board-draft-images");
@@ -42,6 +43,8 @@ document.documentElement.classList.toggle("is-embedded", isEmbedded);
 if (section === "notice") {
   document.title = "Notice | grayrockclub";
   document.querySelector(".board-page").setAttribute("aria-label", "Notice");
+} else {
+  editor.before(draftImagesElement);
 }
 
 let quill;
@@ -125,7 +128,10 @@ function resetComposer() {
 }
 
 function addImages(files) {
+  if (!isAdmin() || saveButton.disabled) return;
   const selected = Array.from(files);
+  imageInput.value = "";
+  if (!selected.length) return;
   const available = MAX_IMAGES - draftImages.length;
   if (!available) {
     setStatus("게시물당 이미지는 최대 2장입니다.", true);
@@ -134,11 +140,14 @@ function addImages(files) {
   const valid = selected.filter((file) => file.type.startsWith("image/") && file.size <= MAX_IMAGE_SIZE);
   if (valid.length !== selected.length) {
     setStatus("5MB 이하의 이미지 파일만 첨부할 수 있습니다.", true);
+  } else if (valid.length > available) {
+    setStatus("게시물당 이미지는 최대 2장입니다.", true);
+  } else {
+    setStatus();
   }
   valid.slice(0, available).forEach((file) => {
     draftImages.push({ file, previewUrl: URL.createObjectURL(file) });
   });
-  imageInput.value = "";
   renderDraftImages();
 }
 
@@ -227,7 +236,8 @@ function renderPosts() {
         img.loading = "lazy";
         images.append(img);
       });
-      entry.append(images);
+      if (section === "review") content.before(images);
+      else entry.append(images);
     }
     feed.append(entry);
   });
@@ -316,6 +326,7 @@ if (!window.Quill || !window.DOMPurify) {
     theme: "snow",
     placeholder: "기록을 남겨보세요.",
     modules: {
+      uploader: { handler: (_range, files) => addImages(files) },
       toolbar: [
         [{ font: [false, "serif", "monospace"] }],
         [{ size: ["small", false, "large", "huge"] }],
@@ -326,6 +337,19 @@ if (!window.Quill || !window.DOMPurify) {
     },
   });
   imageInput.addEventListener("change", (event) => addImages(event.target.files));
+  composer.addEventListener("dragover", (event) => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = isAdmin() && !saveButton.disabled ? "copy" : "none";
+  });
+  composer.addEventListener("drop", (event) => {
+    const files = event.dataTransfer?.files;
+    if (!files?.length) return;
+    // Handle files before Quill can turn the drop into inline editor content.
+    event.preventDefault();
+    event.stopPropagation();
+    addImages(files);
+  }, { capture: true });
   saveButton.addEventListener("click", savePost);
   cancelButton.addEventListener("click", resetComposer);
   loginButton.addEventListener("click", () => loginWithGoogle().catch((error) => setStatus(error.message, true)));

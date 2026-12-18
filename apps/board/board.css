@@ -119,6 +119,9 @@ button, input { font: inherit; }
   margin-top: 14px;
 }
 
+.board-draft-images:first-child { margin: 0 0 14px; }
+.board-draft-images:empty { display: none; }
+
 .board-image-preview {
   position: relative;
   min-width: 0;
@@ -215,6 +218,9 @@ button, input { font: inherit; }
   gap: 12px;
   margin-top: 20px;
 }
+
+.board-entry-header + .board-images { margin-top: 0; }
+.board-images + .board-content:not(:empty) { margin-top: 20px; }
 
 .board-images img {
   display: block;
