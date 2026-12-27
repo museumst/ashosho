@@ -459,7 +459,7 @@ function renderDetail() {
 
   if (isPhotography) {
     if (!photographyFrame.getAttribute("src")) {
-      photographyFrame.src = "apps/photography/index.html?embed=1&v=20261206-gallery-focus";
+      photographyFrame.src = "apps/photography/index.html?embed=1&v=gallery-2x3";
     }
     return;
   }
