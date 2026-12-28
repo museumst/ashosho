@@ -264,30 +264,8 @@ h1 {
   transform: rotate(225deg) translate(-2px, -2px);
 }
 
-.apps-accordion,
-.photography-accordion {
+.apps-accordion {
   overflow: hidden;
-}
-
-.photography-search-control {
-  padding-left: 16px;
-}
-
-.photography-search-control input {
-  width: 100%;
-  min-height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 0 10px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.82rem;
-}
-
-.photography-search-control input:focus {
-  border-color: var(--accent);
-  outline: 2px solid rgba(15, 118, 110, 0.15);
 }
 
 .sr-only {
@@ -341,9 +319,43 @@ h1 {
 
 .app-list-pane,
 .app-detail-pane.is-photography,
-.app-detail-pane.is-board {
+.app-detail-pane.is-board,
+.app-detail-pane.is-search {
   background: #a8a8a8;
 }
+
+.site-search { width: min(100%, 840px); padding: 40px 32px 64px; }
+.site-search h1 { max-width: none; margin: 0 0 18px; font-size: 1.5rem; }
+.site-search h2 { margin: 24px 0 8px; font-size: 1rem; }
+.site-search-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.site-search-form input,
+.site-search-form button {
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--text);
+  border-radius: 6px;
+  padding-inline: 12px;
+  color: var(--text);
+  background: var(--surface);
+}
+.site-search-form button { background: var(--text); color: var(--surface); cursor: pointer; }
+.site-search :focus-visible { outline: 2px solid #00453f; outline-offset: 2px; }
+.site-search-status { margin: 12px 0 0; }
+.site-search-status:empty { display: none; }
+.site-search ul { list-style: none; padding: 0; margin: 0; }
+.site-search-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding-block: 10px;
+  border-top: 1px solid rgba(32, 33, 36, .25);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.site-search-result:hover { text-decoration: underline; }
+.site-search-result img { flex: 0 0 48px; width: 48px; height: 48px; object-fit: cover; }
+.site-search-date { display: block; margin-top: 3px; color: #343b43; font-size: .8rem; }
 
 .photography-frame,
 .board-frame,
@@ -783,7 +795,5 @@ h1 {
 }
 
 @media (max-width: 620px) {
-  .app-shell .photography-search-control input {
-    font-size: 1rem;
-  }
+  .site-search { padding: 24px 18px 48px; }
 }

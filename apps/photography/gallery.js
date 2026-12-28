@@ -1,10 +1,12 @@
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { db, onAuthChange } from "../../assets/firebase-auth-default.js?v=20261117-photography";
+import { comparePhotos, matchesPhoto, photoCaption, searchTerms } from "../../assets/public-search.js?v=site-search";
 
 const ADMIN_EMAIL = "museumst@gmail.com";
 const PAGE_SIZE = 30;
 const PRELOAD_CONCURRENCY = 2;
-const isEmbedded = new URLSearchParams(window.location.search).has("embed");
+const params = new URLSearchParams(window.location.search);
+const isEmbedded = params.has("embed");
 const frame = window.frameElement;
 const photoGrid = document.querySelector("#photo-grid");
 const pagination = document.querySelector("#photo-pagination");
@@ -33,27 +35,6 @@ let thumbnailsReady = false;
 let currentSlideIndex = 0;
 let slideOriginal;
 const originals = new Map();
-
-function normalize(value = "") {
-  return value.toLocaleLowerCase("ko-KR").replace(/[\s._/-]/g, "");
-}
-
-function formatTakenAt(value = "") {
-  const [date, time] = value.split("T");
-  if (!date) return "";
-  return `${date.replace(/-/g, ".")} ${time || ""}`.trim();
-}
-
-function photoCaption(photo) {
-  return [formatTakenAt(photo.takenAt), photo.place].filter(Boolean).join(" · ");
-}
-
-function matchesSearch(photo, searchValue) {
-  const terms = searchValue.trim().split(/\s+/).filter(Boolean).map(normalize);
-  if (!terms.length) return true;
-  const text = normalize([photo.searchText, photoCaption(photo), ...(photo.tags || [])].join(" "));
-  return terms.every((term) => text.includes(term));
-}
 
 function showOriginal(image) {
   slideOriginal?.remove();
@@ -155,7 +136,8 @@ function renderPagination() {
 
 function renderPhotos() {
   if (!photos) return;
-  const matchingPhotos = photos.filter((photo) => matchesSearch(photo, searchValue));
+  const terms = searchTerms(searchValue);
+  const matchingPhotos = photos.filter((photo) => matchesPhoto(photo, terms));
   totalPages = Math.ceil(matchingPhotos.length / PAGE_SIZE);
   page = Math.min(page, Math.max(1, totalPages));
   const start = (page - 1) * PAGE_SIZE;
@@ -232,12 +214,12 @@ function updateSearch(value) {
 
 async function loadPhotos() {
   try {
-    // Use only the capture month, even for older records that include a day and time.
     const snapshot = await getDocs(collection(db, "photos"));
-    photos = snapshot.docs.map((item) => ({ id: item.id, ...item.data() })).sort((a, b) =>
-      (b.takenAt || "").slice(0, 7).localeCompare((a.takenAt || "").slice(0, 7))
-      || (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0));
+    photos = snapshot.docs.map((item) => ({ ...item.data(), id: item.id })).sort(comparePhotos);
+    const target = photos.findIndex((photo) => photo.id === params.get("photo"));
+    if (target >= 0) page = Math.floor(target / PAGE_SIZE) + 1;
     renderPhotos();
+    if (target >= 0) openSlider(target % PAGE_SIZE);
   } catch (error) {
     console.error(error);
     photoGrid.innerHTML = '<p class="photo-message photo-empty">사진을 불러오지 못했습니다.</p>';
@@ -246,11 +228,6 @@ async function loadPhotos() {
 
 searchInput.form.addEventListener("submit", (event) => event.preventDefault());
 searchInput.addEventListener("input", () => updateSearch(searchInput.value));
-window.addEventListener("message", (event) => {
-  if (event.origin !== window.location.origin || event.data?.type !== "photography-search") return;
-  searchInput.value = typeof event.data.value === "string" ? event.data.value : "";
-  updateSearch(searchInput.value);
-});
 pagePrev.addEventListener("click", () => goToPage(page - 1));
 pageNext.addEventListener("click", () => goToPage(page + 1));
 document.addEventListener("visibilitychange", preloadPage);

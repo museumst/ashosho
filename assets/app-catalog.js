@@ -316,8 +316,8 @@ const photographyFrame = document.querySelector("#photography-frame");
 const boardFrame = document.querySelector("#board-frame");
 const noticeFrame = document.querySelector("#notice-frame");
 const photographyMenu = document.querySelector("#photography-menu");
-const photographyAccordion = document.querySelector("#photography-accordion");
-const photographySearch = document.querySelector("#photography-search");
+const searchMenu = document.querySelector("#search-menu");
+const searchPane = document.querySelector("#site-search");
 const appsMenu = document.querySelector("#apps-menu");
 const appsAccordion = document.querySelector("#apps-accordion");
 const boardMenu = document.querySelector("#board-menu");
@@ -325,7 +325,6 @@ const noticeMenu = document.querySelector("#notice-menu");
 
 let selectedIndex = -1;
 let selectedView = "photography";
-let photographyOpen = false;
 let appsOpen = false;
 let isAdmin = false;
 let authChecked = false;
@@ -344,29 +343,32 @@ function renderSidebar() {
 
 function appRoute(appUrl) {
   const url = new URL(window.location.href);
+  for (const key of ["q", "photo", "review"]) url.searchParams.delete(key);
   if (appUrl) url.searchParams.set("app", appUrl);
   else url.searchParams.delete("app");
   return url;
 }
 
 function syncAppRoute() {
-  const appUrl = new URLSearchParams(window.location.search).get("app");
+  const params = new URLSearchParams(window.location.search);
+  const appUrl = params.get("app");
   const index = apps.findIndex((app) => app.app_url === appUrl && app.status === "ready" && app.menuVisible !== false);
   selectedIndex = isAppAccessible(apps[index]) ? index : -1;
   if (selectedIndex !== -1) {
     selectedView = "apps";
-    setPhotographyOpen(false);
     if (!apps[selectedIndex].adminOnly) setAppsOpen(true);
   } else {
     const section = history.state?.section;
-    selectedView = section === "board" || section === "notice" ? section : "photography";
+    if (params.has("q")) selectedView = "search";
+    else if (params.has("review")) selectedView = "board";
+    else selectedView = section === "board" || section === "notice" ? section : "photography";
     if (appUrl && (index === -1 || authChecked)) {
       history.replaceState(history.state, "", appRoute());
     }
   }
   renderMenu();
   renderList();
-  renderDetail();
+  renderDetail(params);
 }
 
 function getAppTitle(app) {
@@ -379,21 +381,9 @@ function setAppsOpen(isOpen) {
   appsMenu.setAttribute("aria-expanded", String(isOpen));
 }
 
-function setPhotographyOpen(isOpen) {
-  photographyOpen = isOpen;
-  photographyAccordion.hidden = !isOpen;
-  photographyMenu.setAttribute("aria-expanded", String(isOpen));
-}
-
-function syncPhotographySearch() {
-  photographyFrame.contentWindow?.postMessage(
-    { type: "photography-search", value: photographySearch.value },
-    window.location.origin,
-  );
-}
-
 function renderMenu() {
   photographyMenu.classList.toggle("is-active", selectedView === "photography");
+  searchMenu.classList.toggle("is-active", selectedView === "search");
   appsMenu.classList.toggle("is-active", selectedView === "apps" && !apps[selectedIndex]?.adminOnly);
   boardMenu.classList.toggle("is-active", selectedView === "board");
   noticeMenu.classList.toggle("is-active", selectedView === "notice");
@@ -431,15 +421,18 @@ function renderList() {
     .join("");
 }
 
-function renderDetail() {
+function renderDetail(params) {
   const isPhotography = selectedView === "photography";
   const isReview = selectedView === "board";
   const isNotice = selectedView === "notice";
+  const isSearch = selectedView === "search";
   photographyFrame.hidden = !isPhotography;
   boardFrame.hidden = !isReview;
   noticeFrame.hidden = !isNotice;
+  searchPane.hidden = !isSearch;
   detailPane.classList.toggle("is-photography", isPhotography);
   detailPane.classList.toggle("is-board", isReview || isNotice);
+  detailPane.classList.toggle("is-search", isSearch);
   const runningApp = apps[selectedIndex];
   if (runningFrame && runningFrame.getAttribute("src") !== runningApp?.app_url) {
     if (runningFrame.getAttribute("src") === managePhotosUrl) photographyFrame.removeAttribute("src");
@@ -458,16 +451,26 @@ function renderDetail() {
   }
 
   if (isPhotography) {
-    if (!photographyFrame.getAttribute("src")) {
-      photographyFrame.src = "apps/photography/index.html?embed=1&v=gallery-2x3";
-    }
+    const target = params.get("photo");
+    const src = `apps/photography/index.html?embed=1&v=site-search${target ? `&photo=${encodeURIComponent(target)}` : ""}`;
+    if (photographyFrame.getAttribute("src") !== src) photographyFrame.src = src;
+    return;
+  }
+
+  if (isSearch) {
+    import("./site-search.js?v=site-search").then(({ showSearch }) => {
+      if (!searchPane.hidden) showSearch(new URLSearchParams(window.location.search).get("q") || "");
+    }).catch((error) => {
+      console.error(error);
+      document.querySelector("#site-search-status").textContent = "검색을 불러오지 못했습니다.";
+    });
     return;
   }
 
   const feedFrame = isNotice ? noticeFrame : boardFrame;
-  if ((isReview || isNotice) && !feedFrame.getAttribute("src")) {
-    feedFrame.src = `apps/board/index.html?embed=1&section=${isNotice ? "notice" : "review"}&v=board-uncropped-images`;
-  }
+  const target = isReview ? params.get("review") : null;
+  const src = `apps/board/index.html?embed=1&section=${isNotice ? "notice" : "review"}&v=site-search${target ? `&post=${encodeURIComponent(target)}` : ""}`;
+  if ((isReview || isNotice) && feedFrame.getAttribute("src") !== src) feedFrame.src = src;
 }
 
 function selectApp(index) {
@@ -479,14 +482,16 @@ function selectApp(index) {
 }
 
 function selectSection(section) {
-  if (new URLSearchParams(window.location.search).has("app")) {
-    history.pushState({ section }, "", appRoute());
-  } else {
-    history.replaceState({ section }, "", appRoute());
-  }
-  setPhotographyOpen(section === "photography" && !photographyOpen);
+  if (selectedView === "search" && section === "search") return;
+  const url = appRoute();
+  if (section === "search") url.searchParams.set("q", "");
+  const params = new URLSearchParams(window.location.search);
+  const push = ["app", "q", "photo", "review"].some((key) => params.has(key)) || section === "search";
+  if (push) history.pushState({ section }, "", url);
+  else history.replaceState({ section }, "", url);
   setAppsOpen(false);
   syncAppRoute();
+  if (section === "search") searchPane.scrollIntoView({ block: "start" });
 }
 
 appNameList.addEventListener("click", (event) => {
@@ -497,10 +502,10 @@ appNameList.addEventListener("click", (event) => {
 
 managePhotosButton.addEventListener("click", () => selectApp(managePhotosIndex));
 photographyMenu.addEventListener("click", () => selectSection("photography"));
+searchMenu.addEventListener("click", () => selectSection("search"));
 boardMenu.addEventListener("click", () => selectSection("board"));
 noticeMenu.addEventListener("click", () => selectSection("notice"));
 appsMenu.addEventListener("click", () => {
-  setPhotographyOpen(false);
   setAppsOpen(!appsOpen);
 });
 
@@ -513,8 +518,6 @@ sidebarToggle.addEventListener("click", () => {
   renderSidebar();
 });
 
-photographySearch.addEventListener("input", syncPhotographySearch);
-photographyFrame.addEventListener("load", syncPhotographySearch);
 window.addEventListener("grayrockclub-auth-change", (event) => {
   setAdminAccess(Boolean(event.detail?.isAdmin));
 });
@@ -523,5 +526,4 @@ sidebarContent.inert = localStorage.getItem("ashosho-sidebar-collapsed") === "tr
 window.lucide?.createIcons();
 renderSidebar();
 setAppsOpen(false);
-setPhotographyOpen(false);
 syncAppRoute();

@@ -8,7 +8,7 @@
       name="description"
       content="학습, 도구, 게임을 위한 작은 웹 앱을 모아 둔 포털"
     />
-    <link rel="stylesheet" href="assets/styles.css?v=20261206-social-links" />
+    <link rel="stylesheet" href="assets/styles.css?v=site-search" />
   </head>
   <body>
     <main class="app-shell">
@@ -22,27 +22,8 @@
         <div class="sidebar-links">
 
         <nav class="site-menu" aria-label="메인 메뉴">
-          <button
-            class="site-menu-button apps-menu-button is-active"
-            id="photography-menu"
-            type="button"
-            aria-expanded="false"
-            aria-controls="photography-accordion"
-          >
-            Photos
-            <span class="menu-disclosure" aria-hidden="true"></span>
-          </button>
-          <div class="photography-accordion" id="photography-accordion" hidden>
-            <div class="photography-search-control" role="search">
-              <label class="sr-only" id="photography-search-label" for="photography-search">날짜, 장소, 태그 검색</label>
-              <input
-                id="photography-search"
-                type="search"
-                placeholder="날짜, 장소, 태그 검색"
-                autocomplete="off"
-              />
-            </div>
-          </div>
+          <button class="site-menu-button is-active" id="photography-menu" type="button">Photos</button>
+          <button class="site-menu-button" id="search-menu" type="button">Search</button>
           <button
             class="site-menu-button apps-menu-button"
             id="apps-menu"
@@ -118,12 +99,22 @@
         ></iframe>
         <iframe class="board-frame" id="board-frame" title="Review" hidden></iframe>
         <iframe class="board-frame" id="notice-frame" title="Notice" hidden></iframe>
+        <section class="site-search" id="site-search" aria-labelledby="site-search-title" hidden>
+          <h1 id="site-search-title">Search</h1>
+          <form class="site-search-form" id="site-search-form" role="search" method="get">
+            <label class="sr-only" for="site-search-query">사진과 Review 검색</label>
+            <input type="search" id="site-search-query" name="q" placeholder="날짜, 장소, 태그, 글 내용" autocomplete="off" />
+            <button type="submit">검색</button>
+          </form>
+          <p class="site-search-status" id="site-search-status" role="status"></p>
+          <div id="site-search-results"></div>
+        </section>
       </section>
     </main>
 
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
     <script src="assets/mobile-app-scroll.js" defer></script>
-    <script src="assets/app-catalog.js?v=board-uncropped-images" defer></script>
+    <script src="assets/app-catalog.js?v=site-search" defer></script>
     <script type="module">
       import { loginWithGoogle, logout, onAuthChange } from './assets/firebase-auth-default.js?v=20260607';
 

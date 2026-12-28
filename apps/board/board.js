@@ -28,6 +28,7 @@ const SANITIZE_OPTIONS = {
 const params = new URLSearchParams(window.location.search);
 const isEmbedded = params.has("embed");
 const section = params.get("section") === "notice" ? "notice" : "review";
+const targetPost = section === "review" ? params.get("post") : null;
 const loginButton = document.querySelector("#board-login");
 const composer = document.querySelector("#board-composer");
 const editor = document.querySelector("#board-editor");
@@ -53,6 +54,7 @@ let posts = [];
 let editingId = null;
 let draftImages = [];
 let removedImages = [];
+let targetOpened = false;
 
 function isAdmin() {
   return currentUser?.email === ADMIN_EMAIL;
@@ -215,6 +217,10 @@ function renderPosts() {
   posts.forEach((post) => {
     const entry = document.createElement("article");
     entry.className = "board-entry";
+    if (post.id === targetPost) {
+      entry.id = "selected-review";
+      entry.tabIndex = -1;
+    }
     const header = document.createElement("header");
     header.className = "board-entry-header";
     const time = document.createElement("time");
@@ -310,6 +316,14 @@ async function loadPosts() {
       .map((item) => ({ id: item.id, ...item.data() }))
       .filter((post) => (post.section ?? "review") === section);
     renderPosts();
+    if (targetPost && !targetOpened) {
+      targetOpened = true;
+      requestAnimationFrame(() => {
+        const entry = document.getElementById("selected-review");
+        entry?.focus({ preventScroll: true });
+        entry?.scrollIntoView({ block: "start" });
+      });
+    }
   } catch (error) {
     console.error(error);
     feed.innerHTML = '<p class="board-message">글을 불러오지 못했습니다.</p>';
