@@ -47,70 +47,31 @@ input {
 }
 
 .app-shell {
-  --sidebar-motion: 220ms ease-out;
-  /* 메인 포털의 좌우 2분할 레이아웃 */
   display: grid;
-  /* 첫 번째 값이 메뉴영역 폭, 두 번째 값이 오른쪽 상세영역 폭 */
-  grid-template-columns: clamp(216px, 19.8vw, 324px) minmax(0, 1fr);
-  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   min-height: 100vh;
   min-height: 100dvh;
-  margin: 0 auto;
-  padding: 0;
 }
 
-.app-list-pane {
+.site-header {
   --muted: #343b43;
   --red: #731a14;
   --accent-strong: #00453f;
-  /* 왼쪽 메뉴영역: 앱 이름 목록이 들어가는 영역 */
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding: 24px;
+  position: relative;
+  z-index: 1;
+  background: #a8a8a8;
 }
 
-.sidebar-content {
+.site-header-inner {
   display: grid;
-  grid-template-rows: minmax(0, 1fr);
-  overflow: clip;
-}
-
-.sidebar-links {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  flex-direction: column;
-  gap: 24px;
-  padding-top: 24px;
-  overflow-wrap: anywhere;
-}
-
-.sidebar-toggle {
-  display: grid;
-  flex: 0 0 44px;
-  width: 44px;
-  place-items: center;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.sidebar-toggle:hover { color: var(--accent-strong); }
-.sidebar-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.sidebar-toggle svg { display: block; width: 24px; height: 24px; }
-.sidebar-toggle:has(svg) .sidebar-icon-fallback { display: none; }
-.app-shell.is-sidebar-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
-.app-shell.is-sidebar-collapsed .app-list-pane { padding-inline-end: 0; }
-.app-shell.is-sidebar-collapsed .sidebar-content { grid-template-rows: minmax(0, 0fr); opacity: 0; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .app-shell.is-sidebar-interactive { transition: grid-template-columns var(--sidebar-motion); }
-  .is-sidebar-interactive .app-list-pane { transition: padding var(--sidebar-motion); }
-  .is-sidebar-interactive .sidebar-content { transition: grid-template-rows var(--sidebar-motion), opacity 140ms ease-out; }
+  grid-template-areas: "menu search social account";
+  grid-template-columns: minmax(max-content, 1fr) minmax(140px, 200px) auto auto;
+  align-items: center;
+  gap: 16px;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 10px 32px;
 }
 
 .eyebrow {
@@ -125,16 +86,18 @@ input {
 /* ── 로그인 패널 ── */
 [hidden] { display: none !important; }
 .auth-panel {
-  width: 100%;
+  grid-area: account;
+  justify-self: end;
+  min-width: 0;
 }
 .auth-login-btn {
   display: flex; align-items: center; gap: 8px;
-  width: 100%; padding: 9px 12px; border-radius: 8px;
-  border: 1px solid var(--line); background: var(--surface);
+  min-height: 36px; padding: 6px 10px; border-radius: 6px;
+  border: 1px solid #777; background: transparent;
   color: var(--text); font: inherit; font-size: .83rem; font-weight: 700;
   cursor: pointer; transition: .15s;
 }
-.auth-login-btn:hover { border-color: var(--accent); background: #e8f4f2; }
+.auth-login-btn:hover { border-color: var(--text); background: #b5b5b5; }
 .auth-login-btn:disabled,
 .auth-logout-btn:disabled {
   cursor: progress;
@@ -146,7 +109,7 @@ input {
 .auth-actions { display: flex; align-items: center; gap: 4px; }
 .auth-profile-link {
   display: flex; align-items: center; gap: 8px;
-  min-width: 0; max-width: 100%;
+  min-width: 0; max-width: 132px;
   text-decoration: none !important; border-radius: 6px;
   padding: 2px 4px;
   transition: background .15s; line-height: 1;
@@ -209,11 +172,13 @@ h1 {
 }
 
 .site-menu {
-  display: grid;
-  gap: 12px;
+  grid-area: menu;
+  display: flex;
+  align-items: center;
+  gap: 28px;
 }
 
-.social-links { display: flex; gap: 4px; }
+.social-links { grid-area: social; display: flex; gap: 4px; }
 .social-links a {
   display: grid;
   width: 40px;
@@ -228,8 +193,8 @@ h1 {
 .site-menu-button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
+  gap: 8px;
+  min-height: 44px;
   border: 0;
   padding: 0;
   background: transparent;
@@ -246,8 +211,9 @@ h1 {
 .site-menu-button:focus-visible,
 .site-menu-button.is-active {
   color: var(--text);
-  outline: none;
 }
+
+.site-menu-button:focus-visible { outline: 2px solid var(--accent-strong); }
 
 .menu-disclosure {
   width: 8px;
@@ -264,8 +230,18 @@ h1 {
   transform: rotate(225deg) translate(-2px, -2px);
 }
 
+.apps-menu-group { position: relative; }
+
 .apps-accordion {
-  overflow: hidden;
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: -12px;
+  width: min(216px, 62vw);
+  max-height: 65vh;
+  overflow: auto;
+  border: 1px solid #777;
+  border-radius: 6px;
+  background: #b5b5b5;
 }
 
 .sr-only {
@@ -278,20 +254,17 @@ h1 {
 }
 
 .app-name-list {
-  /* Apps 아코디언 안에서 앱 이름 버튼들을 세로로 배치 */
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 0 0 0 16px;
+  display: grid;
+  padding: 6px;
 }
 
 .app-name-button {
   /* 메뉴영역의 각 앱 이름 버튼 */
-  width: fit-content;
-  max-width: 100%;
+  min-width: 0;
+  min-height: 36px;
   border: 0;
   border-radius: 0;
-  padding: 0;
+  padding: 6px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -300,6 +273,7 @@ h1 {
   letter-spacing: 0;
   line-height: 1.22;
   text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .app-name-button:hover,
@@ -307,17 +281,16 @@ h1 {
 .app-name-button.is-active {
   color: var(--text);
   text-decoration: none;
-  outline: none;
 }
 
+.app-name-button:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -2px; }
+
 .app-detail-pane {
-  /* 오른쪽 영역: 선택한 화면이 들어가는 영역 */
   position: relative;
   min-height: 0;
   background: rgba(255, 255, 255, 0.72);
 }
 
-.app-list-pane,
 .app-detail-pane.is-photography,
 .app-detail-pane.is-board,
 .app-detail-pane.is-search {
@@ -328,9 +301,9 @@ h1 {
 .site-search h1 { max-width: none; margin: 0 0 18px; font-size: 1.5rem; }
 .site-search h2 { margin: 24px 0 8px; font-size: 1rem; }
 .site-search-form {
+  grid-area: search;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
-  margin-block-start: 8px;
   border-block-end: 1px solid #555;
 }
 .site-search-form input,
@@ -768,37 +741,22 @@ h1 {
   }
 }
 
-@media (min-width: 861px) {
-  .sidebar-content { flex-grow: 1; }
-  .sidebar-links > .auth-panel { margin-block-start: auto; }
-}
-
 @media (max-width: 860px) {
   html:has(.app-shell) {
     overscroll-behavior-x: none;
   }
 
-  /* 태블릿/모바일에서는 메뉴영역과 상세영역을 위아래로 배치 */
-  .app-shell,
-  .app-shell.is-sidebar-collapsed {
-    grid-template-columns: minmax(0, 1fr);
+  .app-shell {
     grid-template-rows: auto minmax(65vh, 1fr);
     grid-template-rows: auto minmax(65dvh, 1fr);
     overflow-x: clip;
   }
 
-  .app-list-pane {
-    padding-block-start: 8px;
-  }
-
-  .app-shell.is-sidebar-collapsed .app-list-pane {
-    padding-block-end: 8px;
-  }
-
-  .sidebar-toggle svg { transform: rotate(90deg); }
-
-  .app-name-list {
-    margin-top: 0;
+  .site-header-inner {
+    grid-template-areas: "menu menu menu" "search social account";
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px 12px;
+    padding-inline: 24px;
   }
 
   .app-detail-pane.is-mobile-flow {
@@ -817,5 +775,19 @@ h1 {
 }
 
 @media (max-width: 620px) {
+  .site-header-inner { grid-template-areas: "menu menu menu" "search search search" ". social account"; }
+  .site-menu {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    column-gap: 8px;
+  }
+  .apps-menu-group { display: contents; }
+  .site-menu-button { grid-row: 1; }
+  .apps-accordion {
+    position: static;
+    grid-area: 2 / 1 / 3 / -1;
+    width: auto;
+  }
   .site-search { padding: 24px 18px 48px; }
 }

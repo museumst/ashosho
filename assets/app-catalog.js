@@ -306,12 +306,7 @@ const appNameList = document.querySelector("#app-name-list");
 const managePhotosButton = document.querySelector("#btn-manage-photos");
 const managePhotosUrl = "apps/photography/upload.html";
 const managePhotosIndex = apps.findIndex((app) => app.app_url === managePhotosUrl);
-const appShell = document.querySelector(".app-shell");
 const detailPane = document.querySelector("#app-detail-pane");
-const sidebarToggle = document.querySelector("#sidebar-toggle");
-const sidebarContent = document.querySelector("#sidebar-content");
-const sidebarCloseIcon = document.querySelector("#sidebar-close-icon");
-const sidebarOpenIcon = document.querySelector("#sidebar-open-icon");
 const photographyFrame = document.querySelector("#photography-frame");
 const boardFrame = document.querySelector("#board-frame");
 const noticeFrame = document.querySelector("#notice-frame");
@@ -330,17 +325,6 @@ let appsOpen = false;
 let isAdmin = false;
 let authChecked = false;
 let runningFrame;
-
-function renderSidebar() {
-  const isOpen = !sidebarContent.inert;
-  const label = isOpen ? "메뉴 접기" : "메뉴 펼치기";
-  appShell.classList.toggle("is-sidebar-collapsed", !isOpen);
-  sidebarToggle.setAttribute("aria-expanded", String(isOpen));
-  sidebarToggle.setAttribute("aria-label", label);
-  sidebarToggle.title = label;
-  sidebarCloseIcon.hidden = !isOpen;
-  sidebarOpenIcon.hidden = isOpen;
-}
 
 function appRoute(appUrl) {
   const url = new URL(window.location.href);
@@ -452,7 +436,7 @@ function renderDetail(params, refreshSearch) {
 
   if (isPhotography) {
     const target = params.get("photo");
-    const src = `apps/photography/index.html?embed=1&v=site-search${target ? `&photo=${encodeURIComponent(target)}` : ""}`;
+    const src = `apps/photography/index.html?embed=1&v=top-navigation${target ? `&photo=${encodeURIComponent(target)}` : ""}`;
     if (photographyFrame.getAttribute("src") !== src) photographyFrame.src = src;
     return;
   }
@@ -519,19 +503,10 @@ appsMenu.addEventListener("click", () => {
 
 window.addEventListener("popstate", () => syncAppRoute());
 
-sidebarToggle.addEventListener("click", () => {
-  appShell.classList.add("is-sidebar-interactive");
-  sidebarContent.inert = !sidebarContent.inert;
-  localStorage.setItem("ashosho-sidebar-collapsed", String(sidebarContent.inert));
-  renderSidebar();
-});
-
 window.addEventListener("grayrockclub-auth-change", (event) => {
   setAdminAccess(Boolean(event.detail?.isAdmin));
 });
 
-sidebarContent.inert = localStorage.getItem("ashosho-sidebar-collapsed") === "true";
 window.lucide?.createIcons();
-renderSidebar();
 setAppsOpen(false);
 syncAppRoute();
