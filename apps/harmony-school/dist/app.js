@@ -31,7 +31,7 @@
     buildDone: "\uC644\uC131! \uC138 \uC74C\uC774 \uBAA8\uB450 \uB9DE\uC544\uC694.",
     buildWrong: "\uC774 \uCF54\uB4DC\uC5D0 \uC5C6\uB294 \uC74C\uC774\uC5D0\uC694.",
     explorePick: "\uC704\uC5D0\uC11C \uCF54\uB4DC\uB97C \uBA3C\uC800 \uACE8\uB77C \uBCF4\uC138\uC694.",
-    exploreTry: "\uC774\uC81C \uAC74\uBC18\uC744 \uB20C\uB7EC \uBCF4\uC138\uC694. \uCF54\uB4DC \uD1A4\uC740 \uCD08\uB85D, \uCF54\uB4DC \uBC16\uC758 \uC74C\uC740 \uB178\uB791\uC73C\uB85C \uBC18\uC9DD\uC5EC\uC694.",
+    exploreTry: "\uC774\uC81C \uAC74\uBC18\uC744 \uB20C\uB7EC \uBCF4\uC138\uC694. \uCF54\uB4DC \uD1A4\uC740 \uCCAD\uB85D, \uCF54\uB4DC \uBC16\uC758 \uC74C\uC740 \uB178\uB791\uC73C\uB85C \uBC18\uC9DD\uC5EC\uC694.",
     exploreTone: "\uCF54\uB4DC \uD1A4\uC774\uC5D0\uC694. \uC548\uC815\uC801\uC73C\uB85C \uC5B4\uC6B8\uB824\uC694.",
     exploreNon: "\uCF54\uB4DC \uBC16\uC758 \uC74C\uC774\uC5D0\uC694. \uC0B4\uC9DD \uAE34\uC7A5\uB418\uB294 \uC18C\uB9AC\uC608\uC694.",
     exploreShow: "\uCF54\uB4DC \uD1A4 \uD45C\uC2DC \uCF1C\uAE30",
@@ -2101,7 +2101,7 @@ Dm7\uC758 **\uB3C4(7\uC74C)** \uAC00 G7\uC758 **\uC2DC(3\uC74C)** \uB85C \uBC18\
           steps: [
             text(
               "\uC9C1\uC811 \uB20C\uB7EC \uBCF4\uBA74 \uD6E8\uC52C \uBE68\uB9AC \uC775\uD600\uC694",
-              `\uC774\uC81C \uC9C1\uC811 \uD0D0\uD5D8\uD574 \uBCFC \uCC28\uB840\uC608\uC694. \uCF54\uB4DC\uB97C \uD558\uB098 \uACE0\uB974\uACE0 \uAC74\uBC18\uC744 \uB20C\uB7EC \uBCF4\uC138\uC694. **\uCF54\uB4DC \uD1A4\uC740 \uCD08\uB85D, \uCF54\uB4DC \uBC16\uC758 \uC74C\uC740 \uB178\uB791**\uC73C\uB85C \uBC18\uC9DD\uC5EC\uC694. \uAC19\uC740 \uAC74\uBC18\uC774 \uCF54\uB4DC\uC5D0 \uB530\uB77C \uCD08\uB85D\uC774 \uB418\uAE30\uB3C4 \uD558\uACE0 \uB178\uB791\uC774 \uB418\uAE30\uB3C4 \uD574\uC694.
+              `\uC774\uC81C \uC9C1\uC811 \uD0D0\uD5D8\uD574 \uBCFC \uCC28\uB840\uC608\uC694. \uCF54\uB4DC\uB97C \uD558\uB098 \uACE0\uB974\uACE0 \uAC74\uBC18\uC744 \uB20C\uB7EC \uBCF4\uC138\uC694. **\uCF54\uB4DC \uD1A4\uC740 \uCCAD\uB85D, \uCF54\uB4DC \uBC16\uC758 \uC74C\uC740 \uB178\uB791**\uC73C\uB85C \uBC18\uC9DD\uC5EC\uC694. \uAC19\uC740 \uAC74\uBC18\uC774 \uCF54\uB4DC\uC5D0 \uB530\uB77C \uCCAD\uB85D\uC774 \uB418\uAE30\uB3C4 \uD558\uACE0 \uB178\uB791\uC774 \uB418\uAE30\uB3C4 \uD574\uC694.
 
 \uC608\uB97C \uB4E4\uC5B4 \uC2DC(B)\uB97C \uB20C\uB7EC \uBCF4\uC138\uC694. G7 \uC704\uC5D0\uC11C\uB294 \uCF54\uB4DC \uD1A4(3\uC74C)\uC774\uC9C0\uB9CC, F \uC704\uC5D0\uC11C\uB294 \uCF54\uB4DC \uBC16\uC758 \uC74C\uC774\uC5D0\uC694.
 
@@ -3337,36 +3337,11 @@ C \uBA54\uC774\uC800\uC5D0\uC11C A \uB9C8\uC774\uB108(\uB098\uB780\uD55C\uC870)\
     // 복습 카드: { [문제id]: { box, due, seen, miss } }
     settings: { ...defaults.settings, ...loaded?.settings || {} }
   };
-  var cloudReady = false;
-  var cloudUserId = null;
-  var cloudSave = null;
-  var cloudSaveTimer = null;
-  function applyProgress(progress) {
-    state.playground = progress?.playground || null;
-    state.lessons = progress?.lessons || {};
-    state.cards = progress?.cards || {};
-    Object.assign(state.settings, defaults.settings, progress?.settings || {});
-  }
-  function scheduleCloudSave() {
-    if (!cloudReady || !cloudSave) return;
-    clearTimeout(cloudSaveTimer);
-    cloudSaveTimer = setTimeout(() => {
-      const progress = JSON.parse(JSON.stringify({
-        version: 1,
-        playground: state.playground,
-        lessons: state.lessons,
-        cards: state.cards,
-        settings: state.settings
-      }));
-      cloudSave("harmony-school/progress", progress).catch(() => {});
-    }, 400);
-  }
   var save = () => {
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch {
     }
-    scheduleCloudSave();
   };
   var PASS_PERCENT = PASS;
   var settings = state.settings;
@@ -3632,7 +3607,7 @@ C \uBA54\uC774\uC800\uC5D0\uC11C A \uB9C8\uC774\uB108(\uB098\uB780\uD55C\uC870)\
         stage.append(dots, status, tools);
         refresh();
       },
-      // 코드를 고르고 건반을 눌러서 코드 톤(초록)인지 코드 밖의 음(노랑)인지 확인하는 탐험
+      // 코드를 고르고 건반을 눌러서 코드 톤(청록)인지 코드 밖의 음(노랑)인지 확인하는 탐험
       explore(s) {
         if (s.title) stage.append(el("h2", null, inline(s.title)));
         stage.append(el("div", "prose", rich(s.body)));
@@ -5194,20 +5169,4 @@ ${S.prog.map((c) => c.num).join(" \u2013 ")}`;
   loadLang("ko");
   window.addEventListener("hashchange", route);
   route();
-  import("../../../assets/firebase-auth-default.js?v=20261118-harmony-progress").then(({ onAuthChange, loadCloud, saveCloud }) => {
-    cloudSave = saveCloud;
-    onAuthChange(async (user) => {
-      cloudReady = false;
-      cloudUserId = user?.uid || null;
-      if (!user) return;
-
-      const progress = await loadCloud("harmony-school/progress").catch(() => null);
-      if (cloudUserId !== user.uid) return;
-
-      applyProgress(progress);
-      cloudReady = true;
-      save();
-      window.dispatchEvent(new Event("hashchange"));
-    });
-  }).catch(() => {});
 })();
