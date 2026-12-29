@@ -327,28 +327,40 @@ h1 {
 .site-search { width: min(100%, 840px); padding: 40px 32px 64px; }
 .site-search h1 { max-width: none; margin: 0 0 18px; font-size: 1.5rem; }
 .site-search h2 { margin: 24px 0 8px; font-size: 1rem; }
-.site-search-form { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; }
+.site-search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  margin-block-start: 8px;
+  border-block-end: 1px solid #555;
+}
 .site-search-form input,
 .site-search-form button {
   min-width: 0;
   min-height: 44px;
-  border: 1px solid var(--text);
-  border-radius: 6px;
-  padding-inline: 12px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+}
+.site-search-form input {
+  appearance: none;
   color: var(--text);
-  background: var(--surface);
+}
+.site-search-form input::placeholder {
+  color: #3c3c3c;
+  font-style: italic;
+  opacity: 1;
 }
 .site-search-form button {
   display: grid;
   place-items: center;
-  padding: 0;
-  background: var(--text);
-  color: var(--surface);
+  color: var(--muted);
   cursor: pointer;
 }
+.site-search-form button:hover { color: var(--text); }
 .site-search-form svg { width: 18px; height: 18px; }
 .site-search-form button:has(svg) span { display: none; }
-.site-search-form :focus-visible,
+.site-search-form :focus-visible { outline: 2px solid var(--accent-strong); outline-offset: -2px; }
 .site-search :focus-visible { outline: 2px solid #00453f; outline-offset: 2px; }
 .site-search-status { margin: 12px 0 0; }
 .site-search-status:empty { display: none; }

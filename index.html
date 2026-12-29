@@ -8,7 +8,7 @@
       name="description"
       content="학습, 도구, 게임을 위한 작은 웹 앱을 모아 둔 포털"
     />
-    <link rel="stylesheet" href="assets/styles.css?v=sidebar-search" />
+    <link rel="stylesheet" href="assets/styles.css?v=sidebar-search-underline" />
   </head>
   <body>
     <main class="app-shell">
@@ -22,13 +22,6 @@
         <div class="sidebar-links">
 
         <nav class="site-menu" aria-label="메인 메뉴">
-          <form class="site-search-form" id="site-search-form" role="search" method="get">
-            <label class="sr-only" for="site-search-query">사진과 Review 검색</label>
-            <input type="search" id="site-search-query" name="q" placeholder="검색어" autocomplete="off" />
-            <button type="submit" aria-label="검색" title="검색">
-              <i data-lucide="search" aria-hidden="true"></i><span aria-hidden="true">검색</span>
-            </button>
-          </form>
           <button class="site-menu-button is-active" id="photography-menu" type="button">Photos</button>
           <button
             class="site-menu-button apps-menu-button"
@@ -49,6 +42,13 @@
           <button class="site-menu-button" id="notice-menu" type="button">
             Notice
           </button>
+          <form class="site-search-form" id="site-search-form" role="search" method="get">
+            <label class="sr-only" for="site-search-query">사진과 Review 검색</label>
+            <input type="search" id="site-search-query" name="q" placeholder="Search" autocomplete="off" />
+            <button type="submit" aria-label="검색" title="검색">
+              <i data-lucide="search" aria-hidden="true"></i><span aria-hidden="true">검색</span>
+            </button>
+          </form>
           <div class="social-links">
             <!-- Brand marks from Simple Icons. -->
             <a href="https://www.instagram.com/museumstreet/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (새 탭)" title="Instagram">
