@@ -436,7 +436,7 @@ function renderDetail(params, refreshSearch) {
 
   if (isPhotography) {
     const target = params.get("photo");
-    const src = `apps/photography/index.html?embed=1&v=top-navigation${target ? `&photo=${encodeURIComponent(target)}` : ""}`;
+    const src = `apps/photography/index.html?embed=1&v=photo-grid-gutters${target ? `&photo=${encodeURIComponent(target)}` : ""}`;
     if (photographyFrame.getAttribute("src") !== src) photographyFrame.src = src;
     return;
   }
