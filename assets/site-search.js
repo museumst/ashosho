@@ -2,7 +2,6 @@ import { collection, getDocs, orderBy, query } from "https://www.gstatic.com/fir
 import { db } from "./firebase-auth-default.js?v=20260607";
 import { comparePhotos, matchesPhoto, matchesText, photoCaption, searchTerms } from "./public-search.js?v=site-search";
 
-const form = document.querySelector("#site-search-form");
 const input = document.querySelector("#site-search-query");
 const status = document.querySelector("#site-search-status");
 const results = document.querySelector("#site-search-results");
@@ -114,15 +113,6 @@ async function runSearch(value) {
     ? `검색 결과 ${count}개` : `표시된 검색 결과 ${count}개`;
 }
 
-export function showSearch(value) {
-  if (value !== shownQuery) runSearch(value);
+export function showSearch(value, refresh = false) {
+  if (refresh || value !== shownQuery) runSearch(value);
 }
-
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const value = input.value.trim();
-  const url = new URL(window.location.href);
-  url.searchParams.set("q", value);
-  history.replaceState(history.state, "", url);
-  runSearch(value);
-});

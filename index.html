@@ -8,7 +8,7 @@
       name="description"
       content="학습, 도구, 게임을 위한 작은 웹 앱을 모아 둔 포털"
     />
-    <link rel="stylesheet" href="assets/styles.css?v=site-search" />
+    <link rel="stylesheet" href="assets/styles.css?v=sidebar-search" />
   </head>
   <body>
     <main class="app-shell">
@@ -22,8 +22,14 @@
         <div class="sidebar-links">
 
         <nav class="site-menu" aria-label="메인 메뉴">
+          <form class="site-search-form" id="site-search-form" role="search" method="get">
+            <label class="sr-only" for="site-search-query">사진과 Review 검색</label>
+            <input type="search" id="site-search-query" name="q" placeholder="검색어" autocomplete="off" />
+            <button type="submit" aria-label="검색" title="검색">
+              <i data-lucide="search" aria-hidden="true"></i><span aria-hidden="true">검색</span>
+            </button>
+          </form>
           <button class="site-menu-button is-active" id="photography-menu" type="button">Photos</button>
-          <button class="site-menu-button" id="search-menu" type="button">Search</button>
           <button
             class="site-menu-button apps-menu-button"
             id="apps-menu"
@@ -100,12 +106,7 @@
         <iframe class="board-frame" id="board-frame" title="Review" hidden></iframe>
         <iframe class="board-frame" id="notice-frame" title="Notice" hidden></iframe>
         <section class="site-search" id="site-search" aria-labelledby="site-search-title" hidden>
-          <h1 id="site-search-title">Search</h1>
-          <form class="site-search-form" id="site-search-form" role="search" method="get">
-            <label class="sr-only" for="site-search-query">사진과 Review 검색</label>
-            <input type="search" id="site-search-query" name="q" placeholder="날짜, 장소, 태그, 글 내용" autocomplete="off" />
-            <button type="submit">검색</button>
-          </form>
+          <h1 id="site-search-title">검색 결과</h1>
           <p class="site-search-status" id="site-search-status" role="status"></p>
           <div id="site-search-results"></div>
         </section>
@@ -114,7 +115,7 @@
 
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
     <script src="assets/mobile-app-scroll.js" defer></script>
-    <script src="assets/app-catalog.js?v=site-search" defer></script>
+    <script src="assets/app-catalog.js?v=sidebar-search" defer></script>
     <script type="module">
       import { loginWithGoogle, logout, onAuthChange } from './assets/firebase-auth-default.js?v=20260607';
 

@@ -316,7 +316,8 @@ const photographyFrame = document.querySelector("#photography-frame");
 const boardFrame = document.querySelector("#board-frame");
 const noticeFrame = document.querySelector("#notice-frame");
 const photographyMenu = document.querySelector("#photography-menu");
-const searchMenu = document.querySelector("#search-menu");
+const searchForm = document.querySelector("#site-search-form");
+const searchInput = document.querySelector("#site-search-query");
 const searchPane = document.querySelector("#site-search");
 const appsMenu = document.querySelector("#apps-menu");
 const appsAccordion = document.querySelector("#apps-accordion");
@@ -349,7 +350,7 @@ function appRoute(appUrl) {
   return url;
 }
 
-function syncAppRoute() {
+function syncAppRoute(refreshSearch = false) {
   const params = new URLSearchParams(window.location.search);
   const appUrl = params.get("app");
   const index = apps.findIndex((app) => app.app_url === appUrl && app.status === "ready" && app.menuVisible !== false);
@@ -368,7 +369,7 @@ function syncAppRoute() {
   }
   renderMenu();
   renderList();
-  renderDetail(params);
+  renderDetail(params, refreshSearch);
 }
 
 function getAppTitle(app) {
@@ -383,7 +384,6 @@ function setAppsOpen(isOpen) {
 
 function renderMenu() {
   photographyMenu.classList.toggle("is-active", selectedView === "photography");
-  searchMenu.classList.toggle("is-active", selectedView === "search");
   appsMenu.classList.toggle("is-active", selectedView === "apps" && !apps[selectedIndex]?.adminOnly);
   boardMenu.classList.toggle("is-active", selectedView === "board");
   noticeMenu.classList.toggle("is-active", selectedView === "notice");
@@ -421,7 +421,7 @@ function renderList() {
     .join("");
 }
 
-function renderDetail(params) {
+function renderDetail(params, refreshSearch) {
   const isPhotography = selectedView === "photography";
   const isReview = selectedView === "board";
   const isNotice = selectedView === "notice";
@@ -458,8 +458,8 @@ function renderDetail(params) {
   }
 
   if (isSearch) {
-    import("./site-search.js?v=site-search").then(({ showSearch }) => {
-      if (!searchPane.hidden) showSearch(new URLSearchParams(window.location.search).get("q") || "");
+    import("./site-search.js?v=sidebar-search").then(({ showSearch }) => {
+      if (!searchPane.hidden) showSearch(new URLSearchParams(window.location.search).get("q") || "", refreshSearch);
     }).catch((error) => {
       console.error(error);
       document.querySelector("#site-search-status").textContent = "검색을 불러오지 못했습니다.";
@@ -482,16 +482,13 @@ function selectApp(index) {
 }
 
 function selectSection(section) {
-  if (selectedView === "search" && section === "search") return;
   const url = appRoute();
-  if (section === "search") url.searchParams.set("q", "");
   const params = new URLSearchParams(window.location.search);
-  const push = ["app", "q", "photo", "review"].some((key) => params.has(key)) || section === "search";
+  const push = ["app", "q", "photo", "review"].some((key) => params.has(key));
   if (push) history.pushState({ section }, "", url);
   else history.replaceState({ section }, "", url);
   setAppsOpen(false);
   syncAppRoute();
-  if (section === "search") searchPane.scrollIntoView({ block: "start" });
 }
 
 appNameList.addEventListener("click", (event) => {
@@ -502,14 +499,25 @@ appNameList.addEventListener("click", (event) => {
 
 managePhotosButton.addEventListener("click", () => selectApp(managePhotosIndex));
 photographyMenu.addEventListener("click", () => selectSection("photography"));
-searchMenu.addEventListener("click", () => selectSection("search"));
+searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const value = searchInput.value.trim();
+  if (!value && selectedView !== "search") return;
+  const url = appRoute();
+  url.searchParams.set("q", value);
+  if (selectedView === "search") history.replaceState({ section: "search" }, "", url);
+  else history.pushState({ section: "search" }, "", url);
+  setAppsOpen(false);
+  syncAppRoute(true);
+  searchPane.scrollIntoView({ block: "start" });
+});
 boardMenu.addEventListener("click", () => selectSection("board"));
 noticeMenu.addEventListener("click", () => selectSection("notice"));
 appsMenu.addEventListener("click", () => {
   setAppsOpen(!appsOpen);
 });
 
-window.addEventListener("popstate", syncAppRoute);
+window.addEventListener("popstate", () => syncAppRoute());
 
 sidebarToggle.addEventListener("click", () => {
   appShell.classList.add("is-sidebar-interactive");
