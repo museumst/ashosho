@@ -315,6 +315,7 @@ const searchForm = document.querySelector("#site-search-form");
 const searchInput = document.querySelector("#site-search-query");
 const searchPane = document.querySelector("#site-search");
 const appsMenu = document.querySelector("#apps-menu");
+const appsMenuGroup = appsMenu.closest(".apps-menu-group");
 const appsAccordion = document.querySelector("#apps-accordion");
 const boardMenu = document.querySelector("#board-menu");
 const noticeMenu = document.querySelector("#notice-menu");
@@ -338,10 +339,11 @@ function syncAppRoute(refreshSearch = false) {
   const params = new URLSearchParams(window.location.search);
   const appUrl = params.get("app");
   const index = apps.findIndex((app) => app.app_url === appUrl && app.status === "ready" && app.menuVisible !== false);
+  const previousIndex = selectedIndex;
   selectedIndex = isAppAccessible(apps[index]) ? index : -1;
   if (selectedIndex !== -1) {
     selectedView = "apps";
-    if (!apps[selectedIndex].adminOnly) setAppsOpen(true);
+    if (selectedIndex !== previousIndex && !apps[selectedIndex].adminOnly) setAppsOpen(true);
   } else {
     const section = history.state?.section;
     if (params.has("q")) selectedView = "search";
@@ -364,6 +366,10 @@ function setAppsOpen(isOpen) {
   appsOpen = isOpen;
   appsAccordion.hidden = !isOpen;
   appsMenu.setAttribute("aria-expanded", String(isOpen));
+}
+
+function dismissApps() {
+  if (appsOpen) setAppsOpen(false);
 }
 
 function renderMenu() {
@@ -500,6 +506,17 @@ noticeMenu.addEventListener("click", () => selectSection("notice"));
 appsMenu.addEventListener("click", () => {
   setAppsOpen(!appsOpen);
 });
+
+document.addEventListener("click", (event) => {
+  if (!appsMenuGroup.contains(event.target)) dismissApps();
+}, true);
+
+// Clicks inside a frame do not reach the portal document.
+detailPane.addEventListener("load", (event) => {
+  if (event.target instanceof HTMLIFrameElement) {
+    event.target.contentDocument?.addEventListener("click", dismissApps, true);
+  }
+}, true);
 
 window.addEventListener("popstate", () => syncAppRoute());
 
