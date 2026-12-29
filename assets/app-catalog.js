@@ -453,7 +453,7 @@ function renderDetail(params, refreshSearch) {
 
   const feedFrame = isNotice ? noticeFrame : boardFrame;
   const target = isReview ? params.get("review") : null;
-  const src = `apps/board/index.html?embed=1&section=${isNotice ? "notice" : "review"}&v=site-search${target ? `&post=${encodeURIComponent(target)}` : ""}`;
+  const src = `apps/board/index.html?embed=1&section=${isNotice ? "notice" : "review"}&v=board-width${target ? `&post=${encodeURIComponent(target)}` : ""}`;
   if ((isReview || isNotice) && feedFrame.getAttribute("src") !== src) feedFrame.src = src;
 }
 
