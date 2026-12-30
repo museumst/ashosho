@@ -15,6 +15,14 @@
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
 
+      #stars-svg, #globe-gl {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+      }
+
       #globe-svg {
         position: fixed;
         top: 0; left: 0;
@@ -178,6 +186,8 @@
     </style>
   </head>
   <body>
+    <svg id="stars-svg"><g id="g-stars"></g></svg>
+    <canvas id="globe-gl"></canvas>
     <svg id="globe-svg"></svg>
 
     <header class="globe-header">
@@ -459,6 +469,7 @@
       let dragMoved = false;
       let pinchDist = null;
       let hoveredId = null;
+      let earth = null; // Three.js 레이어. 로드 전이나 실패 시에는 SVG 단색으로 표시
       const activePointers = new Map();
       const isMobile = window.matchMedia('(pointer: coarse)').matches;
 
@@ -496,6 +507,118 @@
         drawStars();
       }
 
+      const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+      const TEXTURE_BASE = 'https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/';
+
+      const EARTH_VERTEX = `
+        varying vec2 vUv;
+        varying vec3 vNormal, vEast, vNorth;
+        void main() {
+          vUv = uv;
+          vec3 east = vec3(normal.z, 0.0, -normal.x);
+          vNormal = normalMatrix * normal;
+          vEast = normalMatrix * east;
+          vNorth = normalMatrix * cross(normal, east);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`;
+
+      const EARTH_FRAGMENT = `
+        uniform sampler2D dayMap, heightMap, waterMap;
+        uniform vec2 heightTexel;
+        varying vec2 vUv;
+        varying vec3 vNormal, vEast, vNorth;
+        float height(vec2 offset) { return texture2D(heightMap, vUv + offset * heightTexel).r; }
+        void main() {
+          vec3 n = normalize(vNormal);
+          float water = texture2D(waterMap, vUv).r;
+          float dx = height(vec2(1.0, 0.0)) - height(vec2(-1.0, 0.0));
+          float dy = height(vec2(0.0, 1.0)) - height(vec2(0.0, -1.0));
+          float cosLat = length(vEast);
+          vec3 east = vEast / max(cosLat, 0.001);
+          vec3 bumped = normalize(n - (east * dx + normalize(vNorth + 1e-5) * dy) * 5.0 * (1.0 - water) * smoothstep(0.0, 0.3, cosLat));
+
+          vec3 light = normalize(vec3(-0.55, 0.5, 0.75));
+          vec3 color = texture2D(dayMap, vUv).rgb;
+          color = mix(color * 1.25, color * 1.5 + vec3(0.0, 0.012, 0.035), water);
+          color *= 0.3 + 1.15 * max(dot(bumped, light), 0.0);
+
+          float rim = pow(1.0 - max(n.z, 0.0), 3.0);
+          color += vec3(0.12, 0.35, 0.8) * rim * (0.25 + 0.75 * max(dot(n, light), 0.0));
+          gl_FragColor = vec4(color, 1.0);
+          #include <colorspace_fragment>
+        }`;
+
+      const GLOW_FRAGMENT = `
+        varying vec2 vPos;
+        void main() {
+          float d = length(vPos);
+          float fade = clamp((1.18 - d) / 0.18, 0.0, 1.0);
+          float side = 0.6 + 0.4 * dot(vPos / max(d, 0.001), normalize(vec2(-0.55, 0.5)));
+          gl_FragColor = vec4(0.3, 0.6, 1.0, pow(fade, 3.0) * 0.6 * side);
+        }`;
+
+      async function createEarth() {
+        const THREE = await import(THREE_URL);
+        const renderer = new THREE.WebGLRenderer({
+          canvas: document.getElementById('globe-gl'), alpha: true, antialias: true,
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const loader = new THREE.TextureLoader();
+        const [dayMap, heightMap, waterMap] = await Promise.all(
+          ['earth-blue-marble.jpg', 'earth-topology.png', 'earth-water.png'].map(f => loader.loadAsync(TEXTURE_BASE + f))
+        );
+        dayMap.colorSpace = THREE.SRGBColorSpace;
+        [dayMap, heightMap, waterMap].forEach(t => {
+          t.wrapS = THREE.RepeatWrapping;
+          t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        });
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10);
+        const globe = new THREE.Mesh(
+          new THREE.SphereGeometry(1, 256, 128),
+          new THREE.ShaderMaterial({
+            uniforms: {
+              dayMap: { value: dayMap },
+              heightMap: { value: heightMap },
+              waterMap: { value: waterMap },
+              heightTexel: { value: new THREE.Vector2(1 / heightMap.image.width, 1 / heightMap.image.height) },
+            },
+            vertexShader: EARTH_VERTEX,
+            fragmentShader: EARTH_FRAGMENT,
+          })
+        );
+        const glow = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.4, 2.4),
+          new THREE.ShaderMaterial({
+            vertexShader: `varying vec2 vPos;
+              void main() { vPos = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+            fragmentShader: GLOW_FRAGMENT,
+            transparent: true,
+          })
+        );
+        glow.position.z = -2;
+        scene.add(globe, glow);
+
+        function resize(w, h) { renderer.setSize(w, h, false); }
+
+        // 카메라를 D3 정사영과 같은 배율·방향으로 맞춰 국경선과 텍스처를 일치시킨다
+        function render() {
+          const halfW = window.innerWidth / 2 / state.scale;
+          const halfH = window.innerHeight / 2 / state.scale;
+          camera.left = -halfW; camera.right = halfW;
+          camera.top = halfH; camera.bottom = -halfH;
+          camera.updateProjectionMatrix();
+          const [lambda, phi] = proj.rotate();
+          globe.rotation.set(-phi * Math.PI / 180, (lambda - 90) * Math.PI / 180, 0);
+          renderer.render(scene, camera);
+        }
+
+        resize(window.innerWidth, window.innerHeight);
+        return { resize, render };
+      }
+
       async function init() {
         const w = window.innerWidth;
         const h = window.innerHeight;
@@ -506,6 +629,7 @@
 
         const svgEl = document.getElementById('globe-svg');
         svgEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        document.getElementById('stars-svg').setAttribute('viewBox', `0 0 ${w} ${h}`);
 
         proj = d3.geoOrthographic()
           .scale(state.scale)
@@ -516,7 +640,6 @@
         pathGen = d3.geoPath(proj);
         svg = d3.select('#globe-svg');
 
-        svg.append('g').attr('id', 'g-stars');
         svg.append('g').attr('id', 'g-sphere');
         svg.append('g').attr('id', 'g-graticule');
         svg.append('g').attr('id', 'g-countries');
@@ -589,6 +712,10 @@
           }
         });
 
+        createEarth()
+          .then(e => { earth = e; draw(); })
+          .catch(err => console.error('지구 텍스처 로드 실패:', err));
+
         const world = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r => r.json());
         features = topojson.feature(world, world.objects.countries).features;
         // null ID feature에 centroid 기반으로 커스텀 ID 부여
@@ -604,30 +731,34 @@
       }
 
       function countryFill(id) {
+        const hovered = id === hoveredId;
         if (!state.quizMode) {
-          return id === hoveredId ? '#3d8a72' : '#2a6b5e';
+          if (earth) return hovered ? 'rgba(255,255,255,0.28)' : 'transparent';
+          return hovered ? '#3d8a72' : '#2a6b5e';
         }
-        if (state.activeId === id) return '#f59e0b';
+        if (state.activeId === id) return earth ? 'rgba(245,158,11,0.85)' : '#f59e0b';
         const ans = state.answered.get(id);
-        if (ans === 'correct') return '#16a34a';
-        if (ans === 'wrong') return '#dc2626';
-        return id === hoveredId ? '#7a8fa8' : '#94a3b8';
+        if (ans === 'correct') return earth ? 'rgba(22,163,74,0.75)' : '#16a34a';
+        if (ans === 'wrong') return earth ? 'rgba(220,38,38,0.75)' : '#dc2626';
+        if (earth) return hovered ? 'rgba(203,213,225,0.7)' : 'rgba(148,163,184,0.5)';
+        return hovered ? '#7a8fa8' : '#94a3b8';
       }
 
       function draw() {
         const zoomRatio = state.scale / baseScale;
+        if (earth) earth.render();
 
         d3.select('#g-sphere').selectAll('path')
           .data([{ type: 'Sphere' }]).join('path')
           .attr('d', pathGen)
-          .attr('fill', '#4585b5');
+          .attr('fill', earth ? 'transparent' : '#4585b5');
 
         d3.select('#g-graticule').selectAll('path')
           .data([d3.geoGraticule()()])
           .join('path')
           .attr('d', pathGen)
           .attr('fill', 'none')
-          .attr('stroke', 'rgba(255,255,255,0.25)')
+          .attr('stroke', earth ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.25)')
           .attr('stroke-width', 0.5);
 
         d3.select('#g-countries').selectAll('path')
@@ -636,7 +767,7 @@
             enter => enter.append('path')
               .on('mouseenter', (ev, d) => {
                 const id = +d.id;
-                if (!NAMES[id]) return;
+                if (!names()[id]) return;
                 hoveredId = id;
                 d3.select(ev.currentTarget).attr('fill', countryFill(id));
               })
@@ -804,6 +935,8 @@ document.getElementById('btn-quiz').addEventListener('click', () => {
         proj.scale(state.scale).translate([nw / 2, nh / 2]);
         pathGen = d3.geoPath(proj);
         document.getElementById('globe-svg').setAttribute('viewBox', `0 0 ${nw} ${nh}`);
+        document.getElementById('stars-svg').setAttribute('viewBox', `0 0 ${nw} ${nh}`);
+        if (earth) earth.resize(nw, nh);
         draw();
       });
 
