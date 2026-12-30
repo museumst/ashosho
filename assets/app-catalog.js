@@ -339,11 +339,9 @@ function syncAppRoute(refreshSearch = false) {
   const params = new URLSearchParams(window.location.search);
   const appUrl = params.get("app");
   const index = apps.findIndex((app) => app.app_url === appUrl && app.status === "ready" && app.menuVisible !== false);
-  const previousIndex = selectedIndex;
   selectedIndex = isAppAccessible(apps[index]) ? index : -1;
   if (selectedIndex !== -1) {
     selectedView = "apps";
-    if (selectedIndex !== previousIndex && !apps[selectedIndex].adminOnly) setAppsOpen(true);
   } else {
     const section = history.state?.section;
     if (params.has("q")) selectedView = "search";
