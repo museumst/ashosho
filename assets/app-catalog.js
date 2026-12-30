@@ -1,38 +1,5 @@
 const apps = [
   {
-    title: "로또번호 생성기",
-    description: "겹치지 않는 6개 번호를 빠르게 뽑고 조합을 다시 만들 수 있는 간단한 도구입니다.",
-    i18n: {
-      ko: {
-        title: "로또번호 생성기",
-        description: "겹치지 않는 6개 번호를 빠르게 뽑고 조합을 다시 만들 수 있는 간단한 도구입니다.",
-      },
-      en: {
-        title: "Lottery Number Generator",
-        description: "A simple tool for quickly drawing six unique numbers and creating new combinations.",
-      },
-      ja: {
-        title: "ロト番号ジェネレーター",
-        description: "重複しない6つの番号をすばやく選び、新しい組み合わせを作れるシンプルなツールです。",
-      },
-      zh: {
-        title: "乐透号码生成器",
-        description: "一个简单工具，可快速抽取6个不重复号码并重新生成组合。",
-      },
-      es: {
-        title: "Generador de Lotería",
-        description: "Una herramienta simple para elegir rápidamente seis números únicos y crear nuevas combinaciones.",
-      },
-    },
-    category: "tool",
-    categoryLabel: "도구",
-    thumbnail: "lotto",
-    app_url: "apps/lotto/index.html",
-    status: "ready",
-    statusLabel: "실행 가능",
-    tags: ["lotto", "random", "utility"],
-  },
-  {
     title: "4x4 Sliding Puzzle",
     description: "",
     i18n: {
@@ -61,39 +28,6 @@ const apps = [
     categoryLabel: "게임",
     thumbnail: "puzzle",
     app_url: "apps/puzzle/index.html",
-    status: "ready",
-    statusLabel: "실행 가능",
-    tags: ["puzzle", "game", "logic"],
-  },
-  {
-    title: "3x3 Sliding Puzzle",
-    description: "",
-    i18n: {
-      ko: {
-        title: "3x3 슬라이딩 퍼즐",
-        description: "",
-      },
-      en: {
-        title: "3x3 Sliding Puzzle",
-        description: "",
-      },
-      ja: {
-        title: "3x3 スライドパズル",
-        description: "",
-      },
-      zh: {
-        title: "3x3 滑块拼图",
-        description: "",
-      },
-      es: {
-        title: "Puzzle Deslizante 3x3",
-        description: "",
-      },
-    },
-    category: "game",
-    categoryLabel: "게임",
-    thumbnail: "puzzle",
-    app_url: "apps/puzzle-3x3/index.html",
     status: "ready",
     statusLabel: "실행 가능",
     tags: ["puzzle", "game", "logic"],
@@ -158,11 +92,146 @@ const apps = [
     },
     category: "study",
     categoryLabel: "학습",
+    menuVisible: false,
     thumbnail: "joseon",
     app_url: "apps/joseon/index.html",
     status: "ready",
     statusLabel: "실행 가능",
     tags: ["history", "joseon", "memory"],
+  },
+  {
+    title: "나의 단어장",
+    description: "직접 만든 JSON 단어장을 브라우저에 저장하고 학습, 퀴즈, TTS로 복습하는 학습 앱입니다.",
+    i18n: {
+      ko: {
+        title: "나의 단어장",
+        description: "직접 만든 JSON 단어장을 브라우저에 저장하고 학습, 퀴즈, TTS로 복습하는 학습 앱입니다.",
+      },
+      en: {
+        title: "My Vocabulary",
+        description: "Upload your own JSON vocabulary book and study it with cards, quizzes, and browser TTS.",
+      },
+      ja: {
+        title: "私の単語帳",
+        description: "自分で作ったJSON単語帳をブラウザーに保存し、カード、クイズ、TTSで復習できる学習アプリです。",
+      },
+      zh: {
+        title: "我的单词本",
+        description: "上传自己的 JSON 单词本，并通过卡片、测验和浏览器 TTS 进行学习。",
+      },
+      es: {
+        title: "Mi Vocabulario",
+        description: "Sube tu propio vocabulario JSON y estúdialo con tarjetas, cuestionarios y TTS del navegador.",
+      },
+    },
+    category: "study",
+    categoryLabel: "학습",
+    thumbnail: "vocabulary",
+    app_url: "apps/vocabulary/index.html?v=20260607-vocabulary-search-row",
+    status: "ready",
+    statusLabel: "실행 가능",
+    tags: ["vocabulary", "study", "quiz", "tts"],
+  },
+  {
+    title: "영어문장 1000",
+    description: "일상 영어 문장 1,000개와 한국어 해석을 16개 문법 챕터로 공부합니다.",
+    i18n: {
+      ko: {
+        title: "영어문장 1000",
+        description: "일상 영어 문장 1,000개와 한국어 해석을 16개 문법 챕터로 공부합니다.",
+      },
+      en: {
+        title: "Sentences 1000",
+        description: "Study 1,000 everyday English sentences with Korean translations in 16 grammar chapters.",
+      },
+      ja: {
+        title: "英語練習文1000",
+        description: "韓国語訳付きの日常英語1,000文を、16の文法チャプターで学べます。",
+      },
+      zh: {
+        title: "英语练习句1000",
+        description: "通过16个语法章节学习1,000个附韩语译文的日常英语句子。",
+      },
+      es: {
+        title: "1000 frases para practicar inglés",
+        description: "Estudia 1000 frases cotidianas con traducción al coreano en 16 capítulos de gramática.",
+      },
+    },
+    category: "study",
+    categoryLabel: "학습",
+    thumbnail: "english-1001",
+    app_url: "apps/english-1001/index.html?set=practice",
+    status: "ready",
+    statusLabel: "실행 가능",
+    tags: ["english", "sentences", "study", "tts"],
+  },
+  {
+    title: "1001영어문장",
+    description: "영어 문장 1001개를 카드로 보고, TTS로 들으며, 영문 가리기 모드로 복습하는 학습 앱입니다.",
+    i18n: {
+      ko: {
+        title: "1001영어문장",
+        description: "영어 문장 1001개를 카드로 보고, TTS로 들으며, 영문 가리기 모드로 복습하는 학습 앱입니다.",
+      },
+      en: {
+        title: "1,001 English Sentences",
+        description: "Study 1001 English sentences with cards, TTS playback, and an English hide mode.",
+      },
+      ja: {
+        title: "1001英語文",
+        description: "1001個の英語文をカードで確認し、TTSで聞き、英文を隠して復習する学習アプリです。",
+      },
+      zh: {
+        title: "1001英语句子",
+        description: "通过卡片、TTS 播放和隐藏英文模式学习 1001 个英语句子。",
+      },
+      es: {
+        title: "1001 Frases en Inglés",
+        description: "Estudia 1001 frases en inglés con tarjetas, TTS y un modo para ocultar el texto inglés.",
+      },
+    },
+    category: "study",
+    categoryLabel: "학습",
+    adminOnly: true,
+    thumbnail: "english-1001",
+    app_url: "apps/english-1001/index.html",
+    status: "ready",
+    statusLabel: "실행 가능",
+    tags: ["english", "sentences", "study", "tts"],
+  },
+  {
+    title: "사진 업로드",
+    description: "Photography 갤러리에 사진과 촬영 정보를 등록하는 관리자 페이지입니다.",
+    i18n: {
+      ko: {
+        title: "사진 업로드",
+        description: "Photography 갤러리에 사진과 촬영 정보를 등록하는 관리자 페이지입니다.",
+      },
+      en: {
+        title: "Manage Photos",
+        description: "An administrator page for adding photos and capture details to Photography.",
+      },
+      ja: {
+        title: "写真アップロード",
+        description: "Photographyギャラリーに写真と撮影情報を登録する管理者ページです。",
+      },
+      zh: {
+        title: "上传照片",
+        description: "向 Photography 图库添加照片和拍摄信息的管理员页面。",
+      },
+      es: {
+        title: "Subir fotos",
+        description: "Una página de administración para añadir fotos y datos de captura a Photography.",
+      },
+    },
+    category: "photography",
+    categoryLabel: "사진",
+    adminOnly: true,
+    thumbnail: "photography-upload",
+    app_url: "apps/photography/upload.html",
+    status: "ready",
+    statusLabel: "실행 가능",
+    tags: ["photography", "upload", "admin"],
   },
   {
     title: "그리스 신화 계보",
@@ -191,6 +260,7 @@ const apps = [
     },
     category: "study",
     categoryLabel: "학습",
+    menuVisible: false,
     thumbnail: "greekmyth",
     app_url: "apps/greekmyth/index.html",
     status: "ready",
@@ -198,199 +268,215 @@ const apps = [
     tags: ["mythology", "greek", "genealogy", "svg"],
   },
   {
-    title: "Harmony",
-    description: "코드를 선택하면 건반 위에서 눌린 음을 보여주고 실제 화음으로 들려주는 미니 신시사이저입니다.",
+    title: "하모니 스쿨",
+    description: "소리로 배우는 화성학 입문 앱입니다. 음정·스케일부터 코드, 2-5-1, 텐션까지 58개 레슨과 귀 훈련, 복습, 코드 진행 놀이터를 제공합니다.",
     i18n: {
       ko: {
-        title: "Harmony",
-        description: "코드를 선택하면 건반 위에서 눌린 음을 보여주고 실제 화음으로 들려주는 미니 신시사이저입니다.",
+        title: "하모니 스쿨",
+        description: "소리로 배우는 화성학 입문 앱입니다. 음정·스케일부터 코드, 2-5-1, 텐션까지 58개 레슨과 귀 훈련, 복습, 코드 진행 놀이터를 제공합니다.",
       },
       en: {
-        title: "Harmony",
-        description: "A mini synthesizer that shows selected chord tones on a keyboard and plays the actual harmony.",
+        title: "Harmony School",
+        description: "A beginner-friendly harmony course learned by ear: 58 lessons from intervals and scales to chords, ii-V-I and tensions, with ear training, spaced review, and a chord progression playground. (Korean-language app)",
       },
       ja: {
-        title: "Harmony",
-        description: "コードを選ぶと鍵盤上で押された音を表示し、実際の和音を鳴らすミニシンセです。",
+        title: "ハーモニースクール",
+        description: "耳で学ぶ和声学の入門アプリです。音程・スケールからコード、2-5-1、テンションまでの58レッスンに、聴音練習、復習、コード進行プレイグラウンドを備えています。（韓国語のアプリです）",
       },
       zh: {
-        title: "Harmony",
-        description: "一个迷你合成器，选择和弦后会在键盘上显示按下的音并播放实际和声。",
+        title: "和声学校",
+        description: "通过听觉学习和声学的入门应用。从音程、音阶到和弦、2-5-1和张力音，共58节课，含听音练习、间隔复习和和弦进行游乐场。（应用界面为韩语）",
       },
       es: {
-        title: "Harmony",
-        description: "Un minisintetizador que muestra las notas del acorde en el teclado y reproduce la armonía real.",
+        title: "Escuela de Armonía",
+        description: "Un curso de armonía para principiantes que se aprende de oído: 58 lecciones desde intervalos y escalas hasta acordes, 2-5-1 y tensiones, con entrenamiento auditivo, repaso espaciado y un laboratorio de progresiones de acordes. (App en coreano)",
       },
     },
     category: "music",
     categoryLabel: "음악",
-    thumbnail: "harmony",
-    app_url: "apps/harmony/index.html",
+    thumbnail: "harmony-school",
+    app_url: "apps/harmony-school/index.html",
     status: "ready",
     statusLabel: "실행 가능",
-    tags: ["music", "chord", "keyboard"],
-  },
-  {
-    title: "명상 사운드",
-    description: "수딩 사운드를 겹쳐 믹싱하고 BGM을 함께 재생하는 명상용 오디오 플레이어입니다.",
-    i18n: {
-      ko: {
-        title: "명상 사운드",
-        description: "수딩 사운드를 겹쳐 믹싱하고 BGM을 함께 재생하는 명상용 오디오 플레이어입니다.",
-      },
-      en: {
-        title: "Meditation Sound Player",
-        description: "A meditation audio player for layering soothing sounds with background music.",
-      },
-      ja: {
-        title: "瞑想サウンドプレイヤー",
-        description: "癒やしの環境音を重ね、BGMと一緒に再生できる瞑想用オーディオプレイヤーです。",
-      },
-      zh: {
-        title: "冥想声音播放器",
-        description: "一款可叠加舒缓环境音并播放背景音乐的冥想音频播放器。",
-      },
-      es: {
-        title: "Reproductor de Meditación",
-        description: "Un reproductor para meditación que mezcla sonidos relajantes con música de fondo.",
-      },
-    },
-    category: "music",
-    categoryLabel: "음악",
-    thumbnail: "meditation",
-    app_url: "apps/meditation/index.html",
-    status: "ready",
-    statusLabel: "실행 가능",
-    tags: ["meditation", "audio", "bgm", "ambient"],
+    tags: ["music", "harmony", "theory", "ear-training", "chord"],
   },
 ];
 
-const uiText = {
-  ko: {
-    htmlLang: "ko",
-    language: "언어",
-    menuLabel: "앱 목록",
-    open: "열기",
-    soon: "준비중",
-    openAria: (title) => `${title} 열기`,
-    soonAria: (title) => `${title} 준비중`,
-  },
-  en: {
-    htmlLang: "en",
-    language: "Language",
-    menuLabel: "Apps",
-    open: "open",
-    soon: "soon",
-    openAria: (title) => `Open ${title}`,
-    soonAria: (title) => `${title} is coming soon`,
-  },
-  ja: {
-    htmlLang: "ja",
-    language: "言語",
-    menuLabel: "アプリ一覧",
-    open: "開く",
-    soon: "準備中",
-    openAria: (title) => `${title}を開く`,
-    soonAria: (title) => `${title}は準備中です`,
-  },
-  zh: {
-    htmlLang: "zh-Hans",
-    language: "语言",
-    menuLabel: "应用列表",
-    open: "打开",
-    soon: "即将推出",
-    openAria: (title) => `打开${title}`,
-    soonAria: (title) => `${title}即将推出`,
-  },
-  es: {
-    htmlLang: "es",
-    language: "Idioma",
-    menuLabel: "Aplicaciones",
-    open: "abrir",
-    soon: "pronto",
-    openAria: (title) => `Abrir ${title}`,
-    soonAria: (title) => `${title} estará disponible pronto`,
-  },
-};
-
 const appNameList = document.querySelector("#app-name-list");
-const detailTitle = document.querySelector("#detail-title");
-const detailDescription = document.querySelector("#detail-description");
-const goLink = document.querySelector("#go-link");
-const languageSelect = document.querySelector("#language-select");
-const languageLabel = document.querySelector("#language-label");
+const managePhotosButton = document.querySelector("#btn-manage-photos");
+const managePhotosUrl = "apps/photography/upload.html";
+const managePhotosIndex = apps.findIndex((app) => app.app_url === managePhotosUrl);
+const detailPane = document.querySelector("#app-detail-pane");
+const photographyFrame = document.querySelector("#photography-frame");
+const boardFrame = document.querySelector("#board-frame");
+const noticeFrame = document.querySelector("#notice-frame");
+const photographyMenu = document.querySelector("#photography-menu");
+const searchForm = document.querySelector("#site-search-form");
+const searchInput = document.querySelector("#site-search-query");
+const searchPane = document.querySelector("#site-search");
+const appsMenu = document.querySelector("#apps-menu");
+const appsMenuGroup = appsMenu.closest(".apps-menu-group");
+const appsAccordion = document.querySelector("#apps-accordion");
+const boardMenu = document.querySelector("#board-menu");
+const noticeMenu = document.querySelector("#notice-menu");
 
-let selectedIndex = 0;
-let currentLanguage = localStorage.getItem("ashosho-language") || "ko";
-if (!uiText[currentLanguage]) currentLanguage = "ko";
+let selectedIndex = -1;
+let selectedView = "photography";
+let appsOpen = false;
+let isAdmin = false;
+let authChecked = false;
+let runningFrame;
 
-function getText() {
-  return uiText[currentLanguage] || uiText.ko;
+function appRoute(appUrl) {
+  const url = new URL(window.location.href);
+  for (const key of ["q", "photo", "review"]) url.searchParams.delete(key);
+  if (appUrl) url.searchParams.set("app", appUrl);
+  else url.searchParams.delete("app");
+  return url;
 }
 
-function getLocalizedApp(app) {
-  const localized = app.i18n?.[currentLanguage] || app.i18n?.ko || app;
-  return {
-    ...app,
-    title: localized.title || app.title,
-    description: localized.description ?? app.description,
-  };
+function syncAppRoute(refreshSearch = false) {
+  const params = new URLSearchParams(window.location.search);
+  const appUrl = params.get("app");
+  const index = apps.findIndex((app) => app.app_url === appUrl && app.status === "ready" && app.menuVisible !== false);
+  selectedIndex = isAppAccessible(apps[index]) ? index : -1;
+  if (selectedIndex !== -1) {
+    selectedView = "apps";
+  } else {
+    const section = history.state?.section;
+    if (params.has("q")) selectedView = "search";
+    else if (params.has("review")) selectedView = "board";
+    else selectedView = section === "board" || section === "notice" ? section : "photography";
+    if (appUrl && (index === -1 || authChecked)) {
+      history.replaceState(history.state, "", appRoute());
+    }
+  }
+  renderMenu();
+  renderList();
+  renderDetail(params, refreshSearch);
 }
 
-function applyLanguage() {
-  const text = getText();
+function getAppTitle(app) {
+  return app.i18n?.en?.title || app.title;
+}
 
-  document.documentElement.lang = text.htmlLang;
-  languageLabel.textContent = text.language;
-  languageSelect.setAttribute("aria-label", text.language);
-  appNameList.setAttribute("aria-label", text.menuLabel);
-  appNameList.closest(".app-list-pane")?.setAttribute("aria-label", text.menuLabel);
+function setAppsOpen(isOpen) {
+  appsOpen = isOpen;
+  appsAccordion.hidden = !isOpen;
+  appsMenu.setAttribute("aria-expanded", String(isOpen));
+}
+
+function dismissApps() {
+  if (appsOpen) setAppsOpen(false);
+}
+
+function renderMenu() {
+  photographyMenu.classList.toggle("is-active", selectedView === "photography");
+  appsMenu.classList.toggle("is-active", selectedView === "apps" && !apps[selectedIndex]?.adminOnly);
+  boardMenu.classList.toggle("is-active", selectedView === "board");
+  noticeMenu.classList.toggle("is-active", selectedView === "notice");
+  managePhotosButton.setAttribute("aria-current", selectedIndex === managePhotosIndex ? "page" : "false");
+}
+
+function isAppAccessible(app) {
+  return Boolean(app && app.menuVisible !== false && (!app.adminOnly || isAdmin));
+}
+
+function setAdminAccess(isAllowed) {
+  isAdmin = isAllowed;
+  authChecked = true;
+  managePhotosButton.hidden = !isAdmin;
+  syncAppRoute();
 }
 
 function renderList() {
   appNameList.innerHTML = apps
     .map((app, index) => {
-      const localizedApp = getLocalizedApp(app);
+      if (app.adminOnly || app.menuVisible === false) return "";
       return `
         <button
           class="app-name-button ${index === selectedIndex ? "is-active" : ""}"
           type="button"
           data-index="${index}"
           aria-current="${index === selectedIndex ? "true" : "false"}"
+          ${app.status !== "ready" || !app.app_url ? "disabled" : ""}
+          ${app.color ? `style="color:${app.color}"` : ""}
         >
-          ${localizedApp.title}
+          ${getAppTitle(app)}
         </button>
       `;
     })
     .join("");
 }
 
-function renderDetail() {
-  const app = getLocalizedApp(apps[selectedIndex]);
-  const text = getText();
-  const isReady = app.status === "ready" && app.app_url;
-
-  detailTitle.textContent = app.title;
-  detailDescription.textContent = app.description;
-  detailDescription.hidden = !app.description;
-
-  if (isReady) {
-    goLink.textContent = "go";
-    goLink.href = app.app_url;
-    goLink.setAttribute("aria-label", text.openAria(app.title));
-    goLink.removeAttribute("aria-disabled");
-  } else {
-    goLink.textContent = "soon";
-    goLink.removeAttribute("href");
-    goLink.setAttribute("aria-label", text.soonAria(app.title));
-    goLink.setAttribute("aria-disabled", "true");
+function renderDetail(params, refreshSearch) {
+  const isPhotography = selectedView === "photography";
+  const isReview = selectedView === "board";
+  const isNotice = selectedView === "notice";
+  const isSearch = selectedView === "search";
+  photographyFrame.hidden = !isPhotography;
+  boardFrame.hidden = !isReview;
+  noticeFrame.hidden = !isNotice;
+  searchPane.hidden = !isSearch;
+  detailPane.classList.toggle("is-photography", isPhotography);
+  detailPane.classList.toggle("is-board", isReview || isNotice);
+  detailPane.classList.toggle("is-search", isSearch);
+  const runningApp = apps[selectedIndex];
+  if (runningFrame && runningFrame.getAttribute("src") !== runningApp?.app_url) {
+    if (runningFrame.getAttribute("src") === managePhotosUrl) photographyFrame.removeAttribute("src");
+    runningFrame.remove();
+    runningFrame = undefined;
   }
+  if (runningApp) {
+    if (!runningFrame) {
+      runningFrame = document.createElement("iframe");
+      runningFrame.className = "running-app-frame";
+      runningFrame.src = runningApp.app_url;
+      detailPane.append(runningFrame);
+    }
+    runningFrame.title = getAppTitle(runningApp);
+    return;
+  }
+
+  if (isPhotography) {
+    const target = params.get("photo");
+    const src = `apps/photography/index.html?embed=1&v=photo-grid-gutters${target ? `&photo=${encodeURIComponent(target)}` : ""}`;
+    if (photographyFrame.getAttribute("src") !== src) photographyFrame.src = src;
+    return;
+  }
+
+  if (isSearch) {
+    import("./site-search.js?v=sidebar-search").then(({ showSearch }) => {
+      if (!searchPane.hidden) showSearch(new URLSearchParams(window.location.search).get("q") || "", refreshSearch);
+    }).catch((error) => {
+      console.error(error);
+      document.querySelector("#site-search-status").textContent = "검색을 불러오지 못했습니다.";
+    });
+    return;
+  }
+
+  const feedFrame = isNotice ? noticeFrame : boardFrame;
+  const target = isReview ? params.get("review") : null;
+  const src = `apps/board/index.html?embed=1&section=${isNotice ? "notice" : "review"}&v=board-width${target ? `&post=${encodeURIComponent(target)}` : ""}`;
+  if ((isReview || isNotice) && feedFrame.getAttribute("src") !== src) feedFrame.src = src;
 }
 
 function selectApp(index) {
-  selectedIndex = index;
-  renderList();
-  renderDetail();
+  const app = apps[index];
+  if (index === selectedIndex || !isAppAccessible(app) || app.status !== "ready" || !app.app_url) return;
+  history.pushState(null, "", appRoute(app.app_url));
+  syncAppRoute();
+  runningFrame?.focus();
+}
+
+function selectSection(section) {
+  const url = appRoute();
+  const params = new URLSearchParams(window.location.search);
+  const push = ["app", "q", "photo", "review"].some((key) => params.has(key));
+  if (push) history.pushState({ section }, "", url);
+  else history.replaceState({ section }, "", url);
+  setAppsOpen(false);
+  syncAppRoute();
 }
 
 appNameList.addEventListener("click", (event) => {
@@ -399,15 +485,43 @@ appNameList.addEventListener("click", (event) => {
   selectApp(Number(button.dataset.index));
 });
 
-languageSelect.value = currentLanguage;
-languageSelect.addEventListener("change", () => {
-  currentLanguage = languageSelect.value;
-  localStorage.setItem("ashosho-language", currentLanguage);
-  applyLanguage();
-  renderList();
-  renderDetail();
+managePhotosButton.addEventListener("click", () => selectApp(managePhotosIndex));
+photographyMenu.addEventListener("click", () => selectSection("photography"));
+searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const value = searchInput.value.trim();
+  if (!value && selectedView !== "search") return;
+  const url = appRoute();
+  url.searchParams.set("q", value);
+  if (selectedView === "search") history.replaceState({ section: "search" }, "", url);
+  else history.pushState({ section: "search" }, "", url);
+  setAppsOpen(false);
+  syncAppRoute(true);
+  searchPane.scrollIntoView({ block: "start" });
+});
+boardMenu.addEventListener("click", () => selectSection("board"));
+noticeMenu.addEventListener("click", () => selectSection("notice"));
+appsMenu.addEventListener("click", () => {
+  setAppsOpen(!appsOpen);
 });
 
-applyLanguage();
-renderList();
-renderDetail();
+document.addEventListener("click", (event) => {
+  if (!appsMenuGroup.contains(event.target)) dismissApps();
+}, true);
+
+// Clicks inside a frame do not reach the portal document.
+detailPane.addEventListener("load", (event) => {
+  if (event.target instanceof HTMLIFrameElement) {
+    event.target.contentDocument?.addEventListener("click", dismissApps, true);
+  }
+}, true);
+
+window.addEventListener("popstate", () => syncAppRoute());
+
+window.addEventListener("grayrockclub-auth-change", (event) => {
+  setAdminAccess(Boolean(event.detail?.isAdmin));
+});
+
+window.lucide?.createIcons();
+setAppsOpen(false);
+syncAppRoute();

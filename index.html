@@ -3,39 +3,220 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ashosho</title>
+    <title>grayrockclub</title>
     <meta
       name="description"
-      content="로또번호 생성기, 퍼즐게임 같은 작은 바이브코딩 앱을 모아 둔 앱 포털"
+      content="학습, 도구, 게임을 위한 작은 웹 앱을 모아 둔 포털"
     />
-    <link rel="stylesheet" href="assets/styles.css?v=20260519-detail-full-width" />
+    <link rel="stylesheet" href="assets/styles.css?v=top-navigation" />
   </head>
   <body>
-    <main class="app-shell">
-      <label class="language-control" for="language-select">
-        <span id="language-label">언어</span>
-        <select id="language-select" aria-label="언어 선택">
-          <option value="ko">한국어</option>
-          <option value="en">English</option>
-          <option value="ja">日本語</option>
-          <option value="zh">简体中文</option>
-          <option value="es">Español</option>
-        </select>
-      </label>
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="site-header-inner">
+          <nav class="site-menu" aria-label="메인 메뉴">
+            <button class="site-menu-button is-active" id="photography-menu" type="button">Photos</button>
+            <div class="apps-menu-group">
+              <button
+                class="site-menu-button"
+                id="apps-menu"
+                type="button"
+                aria-expanded="false"
+                aria-controls="apps-accordion"
+              >
+                Apps
+                <span class="menu-disclosure" aria-hidden="true"></span>
+              </button>
+              <div class="apps-accordion" id="apps-accordion" hidden>
+                <div class="app-name-list" id="app-name-list" aria-label="앱 목록"></div>
+              </div>
+            </div>
+            <button class="site-menu-button" id="board-menu" type="button">
+              Review
+            </button>
+            <button class="site-menu-button" id="notice-menu" type="button">
+              Notice
+            </button>
+          </nav>
+          <form class="site-search-form" id="site-search-form" role="search" method="get">
+            <label class="sr-only" for="site-search-query">사진과 Review 검색</label>
+            <input type="search" id="site-search-query" name="q" placeholder="Search" autocomplete="off" />
+            <button type="submit" aria-label="검색" title="검색">
+              <i data-lucide="search" aria-hidden="true"></i><span aria-hidden="true">검색</span>
+            </button>
+          </form>
+          <div class="social-links">
+            <!-- Brand marks from Simple Icons. -->
+            <a href="https://www.instagram.com/museumstreet/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (새 탭)" title="Instagram">
+              <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" />
+              </svg>
+            </a>
+            <a href="https://www.youtube.com/@grayrockclub" target="_blank" rel="noopener noreferrer" aria-label="YouTube (새 탭)" title="YouTube">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+              </svg>
+            </a>
+          </div>
 
-      <section class="app-list-pane" aria-label="앱 목록">
-        <nav class="app-name-list" id="app-name-list" aria-label="앱 목록"></nav>
-      </section>
+          <!-- 로그인 영역 -->
+          <div class="auth-panel" id="auth-panel">
+            <!-- 로그인 전 -->
+            <button class="auth-login-btn" id="btn-login" type="button" hidden>
+              <svg width="16" height="16" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#4285F4" d="M44.5 20H24v8.5h11.8C34.5 33.7 29.8 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.8 0 20-7.8 20-21 0-1.4-.1-2.7-.5-4z"/>
+                <path fill="#34A853" d="M6.3 14.7l7 5.1C15 16.1 19.1 13 24 13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 5.1 29.6 3 24 3c-7.7 0-14.4 4.4-17.7 11.7z"/>
+                <path fill="#FBBC05" d="M24 45c5.5 0 10.5-1.9 14.4-5l-6.7-5.5C29.6 36 26.9 37 24 37c-5.8 0-10.5-3.3-11.8-8.4l-7 5.4C8.1 40.8 15.5 45 24 45z"/>
+                <path fill="#EA4335" d="M44.5 20H24v8.5h11.8c-.6 2.8-2.3 5.1-4.7 6.6l6.7 5.5C41.8 37.3 45 31.1 45 24c0-1.4-.2-2.7-.5-4z"/>
+              </svg>
+              Google로 로그인
+            </button>
 
-      <section class="app-detail-pane" id="app-detail-pane" aria-live="polite">
-        <div class="detail-copy">
-          <h2 id="detail-title"></h2>
-          <p id="detail-description"></p>
+            <!-- 로그인 후 -->
+            <div class="auth-user" id="auth-user" hidden>
+              <a href="https://myaccount.google.com" target="_blank" rel="noopener" class="auth-profile-link">
+                <img class="auth-avatar" id="auth-avatar" alt="" width="28" height="28" referrerpolicy="no-referrer" hidden />
+                <span class="auth-name" id="auth-name"></span>
+              </a>
+              <div class="auth-actions">
+                <button class="auth-logout-btn" id="btn-logout" type="button">로그아웃</button>
+                <button class="auth-manage-btn" id="btn-manage-photos" type="button" aria-label="Manage Photos" title="Manage Photos" hidden>
+                  <i data-lucide="settings" aria-hidden="true"></i><span aria-hidden="true">&#9881;</span>
+                </button>
+              </div>
+            </div>
+            <p class="auth-error" id="auth-error" role="alert" hidden></p>
+          </div>
         </div>
-        <a class="go-link" id="go-link">go</a>
-      </section>
-    </main>
+      </header>
 
-    <script src="assets/app-catalog.js?v=20260518-fixed-go-label"></script>
+      <main class="app-detail-pane" id="app-detail-pane" aria-live="polite">
+        <iframe
+          class="photography-frame"
+          id="photography-frame"
+          title="Photos"
+          hidden
+        ></iframe>
+        <iframe class="board-frame" id="board-frame" title="Review" hidden></iframe>
+        <iframe class="board-frame" id="notice-frame" title="Notice" hidden></iframe>
+        <section class="site-search" id="site-search" aria-labelledby="site-search-title" hidden>
+          <h1 id="site-search-title">검색 결과</h1>
+          <p class="site-search-status" id="site-search-status" role="status"></p>
+          <div id="site-search-results"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script src="assets/mobile-app-scroll.js" defer></script>
+    <script src="assets/app-catalog.js?v=apps-closed-on-load" defer></script>
+    <script type="module">
+      import { loginWithGoogle, logout, onAuthChange } from './assets/firebase-auth-default.js?v=20260607';
+
+      const btnLogin   = document.getElementById('btn-login');
+      const btnLogout  = document.getElementById('btn-logout');
+      const authUser   = document.getElementById('auth-user');
+      const authAvatar = document.getElementById('auth-avatar');
+      const authName   = document.getElementById('auth-name');
+      const authError  = document.getElementById('auth-error');
+      const ADMIN_EMAIL = 'museumst@gmail.com';
+
+      function publishAuthState(user) {
+        window.dispatchEvent(new CustomEvent('grayrockclub-auth-change', {
+          detail: { isAdmin: user?.email === ADMIN_EMAIL && user.emailVerified }
+        }));
+      }
+
+      function setAuthError(message = '') {
+        authError.textContent = message;
+        authError.hidden = !message;
+      }
+
+      function setBusy(isBusy) {
+        btnLogin.disabled = isBusy;
+        btnLogout.disabled = isBusy;
+      }
+
+      function renderSignedOut() {
+        authAvatar.removeAttribute('src');
+        authAvatar.hidden = true;
+        authName.textContent = '';
+        authUser.hidden = true;
+        btnLogin.hidden = false;
+      }
+
+      function renderSignedIn(user) {
+        const displayName = user.displayName || user.email || '로그인됨';
+        if (user.photoURL) {
+          authAvatar.src = user.photoURL;
+          authAvatar.hidden = false;
+        } else {
+          authAvatar.removeAttribute('src');
+          authAvatar.hidden = true;
+        }
+        authName.textContent = displayName;
+        authUser.hidden = false;
+        btnLogin.hidden = true;
+      }
+
+      function getLoginErrorMessage(error) {
+        switch (error?.code) {
+          case 'auth/popup-closed-by-user':
+            return '로그인 창이 닫혔습니다. 다시 시도해 주세요.';
+          case 'auth/popup-blocked':
+            return '팝업이 차단되었습니다. 브라우저 팝업 허용 후 다시 시도해 주세요.';
+          case 'auth/unauthorized-domain':
+            return 'Firebase 승인 도메인에 현재 도메인을 추가해야 합니다.';
+          default:
+            return '로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+        }
+      }
+
+      authAvatar.addEventListener('error', () => {
+        authAvatar.removeAttribute('src');
+        authAvatar.hidden = true;
+      });
+
+      // 로그인 상태 변화 감지
+      onAuthChange(user => {
+        setBusy(false);
+        if (user) {
+          setAuthError();
+          renderSignedIn(user);
+        } else {
+          renderSignedOut();
+        }
+        publishAuthState(user);
+      }, error => {
+        setBusy(false);
+        renderSignedOut();
+        publishAuthState(null);
+        setAuthError(getLoginErrorMessage(error));
+      });
+
+      btnLogin.addEventListener('click', async () => {
+        setAuthError();
+        setBusy(true);
+        try {
+          await loginWithGoogle();
+        } catch (error) {
+          setBusy(false);
+          setAuthError(getLoginErrorMessage(error));
+          console.error(error);
+        }
+      });
+
+      btnLogout.addEventListener('click', async () => {
+        setAuthError();
+        setBusy(true);
+        try {
+          await logout();
+        } catch (error) {
+          setBusy(false);
+          setAuthError('로그아웃에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+          console.error(error);
+        }
+      });
+    </script>
   </body>
 </html>
